@@ -347,7 +347,7 @@ public class ClinicSlipForm : Form
         };
 
         chkCleared.Click += (s, e) => SelectOption("Returned to Class");
-        chkRest.Click += (s, e) => SelectOption("Bed Rest in Clinic");
+        chkRest.Click += (s, e) => SelectOption("Resting in Clinic");
         chkHome.Click += (s, e) => SelectOption("Sent Home");
 
         card.Controls.Add(chkCleared);
@@ -404,10 +404,18 @@ public class ClinicSlipForm : Form
     private void SelectOption(string option)
     {
         chkCleared.Checked = (option == "Returned to Class");
-        chkRest.Checked = (option == "Bed Rest in Clinic");
+        chkRest.Checked = (option == "Resting in Clinic" || option == "Bed Rest in Clinic");
         chkHome.Checked = (option == "Sent Home" || option == "Referred to Hospital");
 
         _visit.Disposition = option;
+        if (option == "Resting in Clinic")
+        {
+            _visit.TimeOut = "";
+        }
+        else if (string.IsNullOrWhiteSpace(_visit.TimeOut))
+        {
+            _visit.TimeOut = DateTime.Now.ToString("hh:mm tt");
+        }
 
         if (_service != null && _visit.Id > 0)
         {

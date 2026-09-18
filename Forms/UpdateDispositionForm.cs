@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -157,6 +157,25 @@ public class UpdateDispositionForm : Form
         cmbDisposition.Items.AddRange(new object[] { "Returned to Class", "Sent Home", "Referred to Hospital", "Resting in Clinic", "Observation" });
         cmbDisposition.SelectedItem = _visit.Disposition;
         if (cmbDisposition.SelectedIndex == -1) cmbDisposition.SelectedIndex = 0;
+
+        if (_visit.Disposition == "Resting in Clinic")
+        {
+            txtTimeOut.Text = "";
+        }
+
+        cmbDisposition.SelectedIndexChanged += (s, e) =>
+        {
+            string sel = cmbDisposition.SelectedItem?.ToString() ?? "";
+            if (sel == "Resting in Clinic")
+            {
+                txtTimeOut.Text = "";
+            }
+            else if (string.IsNullOrWhiteSpace(txtTimeOut.Text))
+            {
+                txtTimeOut.Text = DateTime.Now.ToString("hh:mm tt");
+            }
+        };
+
         card.Controls.Add(cmbDisposition);
 
         pnlBody.Controls.Add(card);
