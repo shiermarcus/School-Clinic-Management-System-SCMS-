@@ -1,5 +1,5 @@
 using System.Text;
-using Microsoft.Data.Sqlite;
+using MySqlConnector;
 using SCMS_WinForms.Data;
 using SCMS_WinForms.Models;
 
@@ -69,8 +69,8 @@ public class ClinicService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             INSERT INTO Patients (PatientCode, FullName, PatientType, GradeLevel, Section, Gender, Age, DateOfBirth, BloodType, KnownAllergies, EmergencyContactName, EmergencyContactPhone, EmergencyContactRelation, MedicalNotes, CreatedAt)
-            VALUES (@code, @name, @type, @grade, @sec, @gender, @age, @dob, @blood, @allergies, @ecName, @ecPhone, @ecRel, @notes, datetime('now'));
-            SELECT last_insert_rowid();";
+            VALUES (@code, @name, @type, @grade, @sec, @gender, @age, @dob, @blood, @allergies, @ecName, @ecPhone, @ecRel, @notes, NOW());
+            SELECT LAST_INSERT_ID();";
 
         cmd.Parameters.AddWithValue("@code", patient.PatientCode);
         cmd.Parameters.AddWithValue("@name", patient.FullName);
@@ -144,13 +144,9 @@ public class ClinicService
 
         var query = "SELECT * FROM Medicines WHERE 1=1";
         if (!string.IsNullOrWhiteSpace(category) && category != "All")
-        {
             query += " AND Category = @cat";
-        }
         if (!string.IsNullOrWhiteSpace(search))
-        {
             query += " AND (BrandName LIKE @q OR GenericName LIKE @q OR ItemCode LIKE @q)";
-        }
         query += " ORDER BY BrandName ASC;";
 
         using var cmd = conn.CreateCommand();
@@ -191,17 +187,15 @@ public class ClinicService
         conn.Open();
 
         if (string.IsNullOrWhiteSpace(med.ItemCode))
-        {
             med.ItemCode = GenerateItemCode(conn);
-        }
 
         using var transaction = conn.BeginTransaction();
         using var cmd = conn.CreateCommand();
         cmd.Transaction = transaction;
         cmd.CommandText = @"
             INSERT INTO Medicines (ItemCode, BrandName, GenericName, Category, Dosage, DosageForm, Unit, CurrentStock, ReorderLevel, BatchNumber, ExpiryDate, Supplier, StorageLocation, LastUpdated)
-            VALUES (@code, @brand, @gen, @cat, @dose, @form, @unit, @stock, @reorder, @batch, @exp, @supp, @loc, datetime('now'));
-            SELECT last_insert_rowid();";
+            VALUES (@code, @brand, @gen, @cat, @dose, @form, @unit, @stock, @reorder, @batch, @exp, @supp, @loc, NOW());
+            SELECT LAST_INSERT_ID();";
 
         cmd.Parameters.AddWithValue("@code", med.ItemCode);
         cmd.Parameters.AddWithValue("@brand", med.BrandName);
@@ -225,7 +219,7 @@ public class ClinicService
             logCmd.Transaction = transaction;
             logCmd.CommandText = @"
                 INSERT INTO StockTransactions (TransactionDate, MedicineId, TransactionType, Quantity, BalanceAfter, Reference, PerformedBy, Notes)
-                VALUES (datetime('now'), @mId, 'Stock-In', @qty, @bal, 'Initial Entry', 'School Nurse', 'Initial inventory registration');";
+                VALUES (NOW(), @mId, 'Stock-In', @qty, @bal, 'Initial Entry', 'School Nurse', 'Initial inventory registration');";
             logCmd.Parameters.AddWithValue("@mId", med.Id);
             logCmd.Parameters.AddWithValue("@qty", med.CurrentStock);
             logCmd.Parameters.AddWithValue("@bal", med.CurrentStock);
@@ -247,7 +241,7 @@ public class ClinicService
             SET BrandName = @brand, GenericName = @gen, Category = @cat, Dosage = @dose,
                 DosageForm = @form, Unit = @unit, ReorderLevel = @reorder,
                 BatchNumber = @batch, ExpiryDate = @exp, Supplier = @supp, StorageLocation = @loc,
-                LastUpdated = datetime('now')
+                LastUpdated = NOW()
             WHERE Id = @id;";
 
         cmd.Parameters.AddWithValue("@id", med.Id);
@@ -294,7 +288,7 @@ public class ClinicService
 
             using var updateCmd = conn.CreateCommand();
             updateCmd.Transaction = transaction;
-            var sql = "UPDATE Medicines SET CurrentStock = @newStock, LastUpdated = datetime('now')";
+            var sql = "UPDATE Medicines SET CurrentStock = @newStock, LastUpdated = NOW()";
             if (!string.IsNullOrWhiteSpace(dto.BatchNumber))
             {
                 sql += ", BatchNumber = @batch";
@@ -315,7 +309,7 @@ public class ClinicService
             logCmd.Transaction = transaction;
             logCmd.CommandText = @"
                 INSERT INTO StockTransactions (TransactionDate, MedicineId, TransactionType, Quantity, BalanceAfter, Reference, PerformedBy, Notes)
-                VALUES (datetime('now'), @mId, 'Stock-In', @qty, @bal, @ref, @by, @notes);";
+                VALUES (NOW(), @mId, 'Stock-In', @qty, @bal, @ref, @by, @notes);";
             logCmd.Parameters.AddWithValue("@mId", dto.MedicineId);
             logCmd.Parameters.AddWithValue("@qty", dto.Quantity);
             logCmd.Parameters.AddWithValue("@bal", newStock);
@@ -344,7 +338,7 @@ public class ClinicService
 
         var query = @"
             SELECT v.*, p.FullName as PatientName, p.PatientCode, p.PatientType, 
-                   (p.GradeLevel || ' - ' || p.Section) as GradeAndSection, p.KnownAllergies,
+                   CONCAT(p.GradeLevel, ' - ', p.Section) as GradeAndSection, p.KnownAllergies,
                    m.BrandName as MedicineBrand, m.Dosage as MedicineDosage
             FROM ClinicVisits v
             JOIN Patients p ON v.PatientId = p.Id
@@ -352,13 +346,9 @@ public class ClinicService
             WHERE 1=1";
 
         if (!string.IsNullOrWhiteSpace(date))
-        {
-            query += " AND date(v.VisitDate) = date(@d)";
-        }
+            query += " AND DATE(v.VisitDate) = DATE(@d)";
         if (!string.IsNullOrWhiteSpace(search))
-        {
             query += " AND (p.FullName LIKE @q OR p.PatientCode LIKE @q OR v.VisitCode LIKE @q OR v.ChiefComplaint LIKE @q)";
-        }
         query += " ORDER BY v.Id DESC;";
 
         using var cmd = conn.CreateCommand();
@@ -370,9 +360,7 @@ public class ClinicService
 
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
-        {
             list.Add(MapClinicVisit(reader));
-        }
         return list;
     }
 
@@ -384,7 +372,7 @@ public class ClinicService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             SELECT v.*, p.FullName as PatientName, p.PatientCode, p.PatientType, 
-                   (p.GradeLevel || ' - ' || p.Section) as GradeAndSection, p.KnownAllergies,
+                   CONCAT(p.GradeLevel, ' - ', p.Section) as GradeAndSection, p.KnownAllergies,
                    m.BrandName as MedicineBrand, m.Dosage as MedicineDosage
             FROM ClinicVisits v
             JOIN Patients p ON v.PatientId = p.Id
@@ -404,53 +392,34 @@ public class ClinicService
         using var transaction = conn.BeginTransaction();
         try
         {
-            var patient = GetPatientById(dto.PatientId);
-            if (patient == null)
-            {
-                throw new InvalidOperationException($"Patient ID {dto.PatientId} not found.");
-            }
+            var patient = GetPatientById(dto.PatientId)
+                ?? throw new InvalidOperationException("Patient not found.");
 
             var visitCode = GenerateVisitCode(conn, transaction);
-            Medicine? dispensedMed = null;
             int remainingStock = 0;
 
-            // Handle Atomic Medicine Dispensing
-            if (dto.MedicineId.HasValue && dto.MedicineId.Value > 0 && dto.MedicineQuantity > 0)
+            if (dto.MedicineId.HasValue && dto.MedicineId > 0 && dto.MedicineQuantity > 0)
             {
-                using var checkMedCmd = conn.CreateCommand();
-                checkMedCmd.Transaction = transaction;
-                checkMedCmd.CommandText = "SELECT * FROM Medicines WHERE Id = @id;";
-                checkMedCmd.Parameters.AddWithValue("@id", dto.MedicineId.Value);
-
-                using var medReader = checkMedCmd.ExecuteReader();
-                if (!medReader.Read())
-                {
-                    throw new InvalidOperationException("Selected medicine does not exist.");
-                }
-                dispensedMed = MapMedicine(medReader);
-                medReader.Close();
+                var dispensedMed = GetMedicineById(dto.MedicineId.Value)
+                    ?? throw new InvalidOperationException("Medicine not found.");
 
                 if (dispensedMed.CurrentStock < dto.MedicineQuantity)
-                {
-                    throw new InvalidOperationException($"Insufficient medicine stock. Only {dispensedMed.CurrentStock} {dispensedMed.Unit} remaining for {dispensedMed.BrandName}.");
-                }
+                    throw new InvalidOperationException($"Insufficient stock. Available: {dispensedMed.CurrentStock}");
 
                 remainingStock = dispensedMed.CurrentStock - dto.MedicineQuantity;
 
-                // Decrement stock
                 using var decCmd = conn.CreateCommand();
                 decCmd.Transaction = transaction;
-                decCmd.CommandText = "UPDATE Medicines SET CurrentStock = @rem, LastUpdated = datetime('now') WHERE Id = @id;";
+                decCmd.CommandText = "UPDATE Medicines SET CurrentStock = @rem, LastUpdated = NOW() WHERE Id = @id;";
                 decCmd.Parameters.AddWithValue("@rem", remainingStock);
                 decCmd.Parameters.AddWithValue("@id", dto.MedicineId.Value);
                 decCmd.ExecuteNonQuery();
 
-                // Log audit transaction
                 using var transCmd = conn.CreateCommand();
                 transCmd.Transaction = transaction;
                 transCmd.CommandText = @"
                     INSERT INTO StockTransactions (TransactionDate, MedicineId, TransactionType, Quantity, BalanceAfter, Reference, PerformedBy, Notes)
-                    VALUES (datetime('now'), @mId, 'Dispensed', @qty, @bal, @ref, @by, @notes);";
+                    VALUES (NOW(), @mId, 'Dispensed', @qty, @bal, @ref, @by, @notes);";
                 transCmd.Parameters.AddWithValue("@mId", dto.MedicineId.Value);
                 transCmd.Parameters.AddWithValue("@qty", -dto.MedicineQuantity);
                 transCmd.Parameters.AddWithValue("@bal", remainingStock);
@@ -460,13 +429,12 @@ public class ClinicService
                 transCmd.ExecuteNonQuery();
             }
 
-            // Insert Clinic Visit
             using var visitCmd = conn.CreateCommand();
             visitCmd.Transaction = transaction;
             visitCmd.CommandText = @"
                 INSERT INTO ClinicVisits (VisitCode, PatientId, VisitDate, TimeIn, TimeOut, ChiefComplaint, TemperatureCelsius, BloodPressure, PulseRate, RespiratoryRate, OxygenSaturation, PhysicalAssessment, TreatmentGiven, MedicineId, MedicineQuantity, Disposition, AttendingNurse, Remarks)
-                VALUES (@vCode, @pId, datetime('now'), @tIn, @tOut, @complaint, @temp, @bp, @pulse, @resp, @o2, @assess, @treat, @medId, @medQty, @disp, @nurse, @remarks);
-                SELECT last_insert_rowid();";
+                VALUES (@vCode, @pId, NOW(), @tIn, @tOut, @complaint, @temp, @bp, @pulse, @resp, @o2, @assess, @treat, @medId, @medQty, @disp, @nurse, @remarks);
+                SELECT LAST_INSERT_ID();";
 
             visitCmd.Parameters.AddWithValue("@vCode", visitCode);
             visitCmd.Parameters.AddWithValue("@pId", dto.PatientId);
@@ -520,27 +488,22 @@ public class ClinicService
         conn.Open();
 
         var query = @"
-            SELECT t.*, m.BrandName || ' (' || m.Dosage || ')' as MedicineName
+            SELECT t.*, CONCAT(m.BrandName, ' (', m.Dosage, ')') as MedicineName
             FROM StockTransactions t
             JOIN Medicines m ON t.MedicineId = m.Id";
 
         if (medicineId.HasValue && medicineId > 0)
-        {
             query += " WHERE t.MedicineId = @mId";
-        }
-        query += " ORDER BY t.Id DESC LIMIT @limit;";
+        query += $" ORDER BY t.Id DESC LIMIT {limit};";
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = query;
         if (medicineId.HasValue && medicineId > 0)
             cmd.Parameters.AddWithValue("@mId", medicineId.Value);
-        cmd.Parameters.AddWithValue("@limit", limit);
 
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
-        {
             list.Add(MapStockTransaction(reader));
-        }
         return list;
     }
     #endregion
@@ -552,77 +515,64 @@ public class ClinicService
         using var conn = _db.CreateConnection();
         conn.Open();
 
-        // Total Patients
         using (var cmd = conn.CreateCommand())
         {
             cmd.CommandText = "SELECT COUNT(*) FROM Patients;";
             stats.TotalPatients = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        // Total Medicines
         using (var cmd = conn.CreateCommand())
         {
             cmd.CommandText = "SELECT COUNT(*) FROM Medicines;";
             stats.TotalMedicines = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        // Visits Today
         using (var cmd = conn.CreateCommand())
         {
-            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE date(VisitDate) = date('now');";
+            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE DATE(VisitDate) = CURDATE();";
             stats.VisitsToday = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        // Active Resting in clinic
         using (var cmd = conn.CreateCommand())
         {
             cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE Disposition = 'Bed Rest in Clinic' AND (TimeOut IS NULL OR TimeOut = '');";
             stats.ActiveRestingPatients = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        // Low stock count & list
         var allMeds = GetAllMedicines();
         stats.LowStockCount = allMeds.Count(m => m.CurrentStock <= m.ReorderLevel);
         stats.ExpiredOrNearExpiryCount = allMeds.Count(m => m.IsExpired || m.IsNearExpiry);
         stats.LowStockMedicines = allMeds.Where(m => m.CurrentStock <= m.ReorderLevel).Take(5).ToList();
-
-        // Recent Visits
         stats.RecentVisits = GetAllVisits().Take(6).ToList();
 
-        // Last 7 days visit trend
+        // Last 7 days visit trend (MySQL - no recursive CTE needed)
         using (var cmd = conn.CreateCommand())
         {
             cmd.CommandText = @"
-                WITH RECURSIVE dates(d) AS (
-                    SELECT date('now', '-6 days')
-                    UNION ALL
-                    SELECT date(d, '+1 day') FROM dates WHERE d < date('now')
-                )
-                SELECT dates.d, 
-                       strftime('%w', dates.d) as DayOfWeek,
-                       COUNT(v.Id) as VisitCount
-                FROM dates
-                LEFT JOIN ClinicVisits v ON date(v.VisitDate) = dates.d
-                GROUP BY dates.d
-                ORDER BY dates.d ASC;";
+                SELECT d.d, DAYOFWEEK(d.d) - 1 AS DayOfWeek, COUNT(v.Id) AS VisitCount
+                FROM (
+                    SELECT CURDATE() - INTERVAL 6 DAY AS d UNION ALL
+                    SELECT CURDATE() - INTERVAL 5 DAY UNION ALL
+                    SELECT CURDATE() - INTERVAL 4 DAY UNION ALL
+                    SELECT CURDATE() - INTERVAL 3 DAY UNION ALL
+                    SELECT CURDATE() - INTERVAL 2 DAY UNION ALL
+                    SELECT CURDATE() - INTERVAL 1 DAY UNION ALL
+                    SELECT CURDATE()
+                ) d
+                LEFT JOIN ClinicVisits v ON DATE(v.VisitDate) = d.d
+                GROUP BY d.d ORDER BY d.d ASC;";
 
             using var reader = cmd.ExecuteReader();
             string[] dayNames = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
             while (reader.Read())
             {
-                var dtStr = reader.GetString(0);
-                var dow = Convert.ToInt32(reader.GetString(1));
+                var dtStr = reader.GetDateTime(0).ToString("yyyy-MM-dd");
+                var dow = Convert.ToInt32(reader.GetValue(1));
                 var count = reader.GetInt32(2);
-                stats.VisitTrends.Add(new DayTrend
-                {
-                    Date = dtStr,
-                    DayName = dayNames[dow],
-                    Count = count
-                });
+                stats.VisitTrends.Add(new DayTrend { Date = dtStr, DayName = dayNames[dow], Count = count });
             }
         }
 
-        // Top Complaints
         using (var cmd = conn.CreateCommand())
         {
             cmd.CommandText = @"
@@ -653,7 +603,6 @@ public class ClinicService
         var visits = GetAllVisits();
         var sb = new StringBuilder();
         sb.AppendLine("Visit Code,Date,Time In,Time Out,Patient ID,Patient Name,Type,Grade & Section,Chief Complaint,Temp (C),BP,Pulse,Disposition,Medicine Dispensed,Quantity,Attending Nurse");
-
         foreach (var v in visits)
         {
             sb.AppendLine($"\"{v.VisitCode}\",\"{v.VisitDate:yyyy-MM-dd}\",\"{v.TimeIn}\",\"{v.TimeOut}\",\"{v.PatientCode}\",\"{v.PatientName}\",\"{v.PatientType}\",\"{v.GradeAndSection}\",\"{EscapeCsv(v.ChiefComplaint)}\",\"{v.TemperatureCelsius}\",\"{v.BloodPressure}\",\"{v.PulseRate}\",\"{v.Disposition}\",\"{EscapeCsv(v.MedicineName)}\",\"{v.MedicineQuantity}\",\"{EscapeCsv(v.AttendingNurse)}\"");
@@ -666,7 +615,6 @@ public class ClinicService
         var medicines = GetAllMedicines();
         var sb = new StringBuilder();
         sb.AppendLine("Item Code,Brand Name,Generic Name,Category,Dosage,Form,Unit,Current Stock,Reorder Level,Status,Batch Number,Expiry Date,Storage Location,Supplier");
-
         foreach (var m in medicines)
         {
             sb.AppendLine($"\"{m.ItemCode}\",\"{EscapeCsv(m.BrandName)}\",\"{EscapeCsv(m.GenericName)}\",\"{m.Category}\",\"{m.Dosage}\",\"{m.DosageForm}\",\"{m.Unit}\",{m.CurrentStock},{m.ReorderLevel},\"{m.StockStatus}\",\"{m.BatchNumber}\",\"{m.ExpiryDate}\",\"{EscapeCsv(m.StorageLocation)}\",\"{EscapeCsv(m.Supplier)}\"");
@@ -678,7 +626,7 @@ public class ClinicService
     #endregion
 
     #region Helpers & Mappers
-    private string GeneratePatientCode(SqliteConnection conn, string patientType)
+    private string GeneratePatientCode(MySqlConnection conn, string patientType)
     {
         var prefix = patientType == "Teacher" || patientType == "Staff" ? "EMP" : "STU";
         var year = DateTime.Now.Year;
@@ -689,7 +637,7 @@ public class ClinicService
         return $"{prefix}-{year}-{num:D4}";
     }
 
-    private string GenerateItemCode(SqliteConnection conn)
+    private string GenerateItemCode(MySqlConnection conn)
     {
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT COUNT(*) FROM Medicines;";
@@ -697,7 +645,7 @@ public class ClinicService
         return $"MED-{num:D3}";
     }
 
-    private string GenerateVisitCode(SqliteConnection conn, SqliteTransaction trans)
+    private string GenerateVisitCode(MySqlConnection conn, MySqlTransaction trans)
     {
         var year = DateTime.Now.Year;
         using var cmd = conn.CreateCommand();
@@ -708,7 +656,7 @@ public class ClinicService
         return $"VST-{year}-{num:D4}";
     }
 
-    private static Patient MapPatient(SqliteDataReader reader)
+    private static Patient MapPatient(MySqlDataReader reader)
     {
         return new Patient
         {
@@ -720,18 +668,18 @@ public class ClinicService
             Section = reader.GetString(reader.GetOrdinal("Section")),
             Gender = reader.GetString(reader.GetOrdinal("Gender")),
             Age = reader.GetInt32(reader.GetOrdinal("Age")),
-            DateOfBirth = reader.IsDBNull(reader.GetOrdinal("DateOfBirth")) ? "" : reader.GetString(reader.GetOrdinal("DateOfBirth")),
+            DateOfBirth = reader.IsDBNull(reader.GetOrdinal("DateOfBirth")) ? "" : reader.GetDateTime(reader.GetOrdinal("DateOfBirth")).ToString("yyyy-MM-dd"),
             BloodType = reader.IsDBNull(reader.GetOrdinal("BloodType")) ? "Unknown" : reader.GetString(reader.GetOrdinal("BloodType")),
             KnownAllergies = reader.IsDBNull(reader.GetOrdinal("KnownAllergies")) ? "None" : reader.GetString(reader.GetOrdinal("KnownAllergies")),
             EmergencyContactName = reader.IsDBNull(reader.GetOrdinal("EmergencyContactName")) ? "" : reader.GetString(reader.GetOrdinal("EmergencyContactName")),
             EmergencyContactPhone = reader.IsDBNull(reader.GetOrdinal("EmergencyContactPhone")) ? "" : reader.GetString(reader.GetOrdinal("EmergencyContactPhone")),
             EmergencyContactRelation = reader.IsDBNull(reader.GetOrdinal("EmergencyContactRelation")) ? "Parent" : reader.GetString(reader.GetOrdinal("EmergencyContactRelation")),
             MedicalNotes = reader.IsDBNull(reader.GetOrdinal("MedicalNotes")) ? "" : reader.GetString(reader.GetOrdinal("MedicalNotes")),
-            CreatedAt = DateTime.Parse(reader.GetString(reader.GetOrdinal("CreatedAt")))
+            CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
         };
     }
 
-    private static Medicine MapMedicine(SqliteDataReader reader)
+    private static Medicine MapMedicine(MySqlDataReader reader)
     {
         return new Medicine
         {
@@ -746,21 +694,21 @@ public class ClinicService
             CurrentStock = reader.GetInt32(reader.GetOrdinal("CurrentStock")),
             ReorderLevel = reader.GetInt32(reader.GetOrdinal("ReorderLevel")),
             BatchNumber = reader.IsDBNull(reader.GetOrdinal("BatchNumber")) ? "" : reader.GetString(reader.GetOrdinal("BatchNumber")),
-            ExpiryDate = reader.IsDBNull(reader.GetOrdinal("ExpiryDate")) ? "" : reader.GetString(reader.GetOrdinal("ExpiryDate")),
+            ExpiryDate = reader.IsDBNull(reader.GetOrdinal("ExpiryDate")) ? "" : reader.GetDateTime(reader.GetOrdinal("ExpiryDate")).ToString("yyyy-MM-dd"),
             Supplier = reader.IsDBNull(reader.GetOrdinal("Supplier")) ? "" : reader.GetString(reader.GetOrdinal("Supplier")),
             StorageLocation = reader.IsDBNull(reader.GetOrdinal("StorageLocation")) ? "" : reader.GetString(reader.GetOrdinal("StorageLocation")),
-            LastUpdated = DateTime.Parse(reader.GetString(reader.GetOrdinal("LastUpdated")))
+            LastUpdated = reader.GetDateTime(reader.GetOrdinal("LastUpdated"))
         };
     }
 
-    private static ClinicVisit MapClinicVisit(SqliteDataReader reader)
+    private static ClinicVisit MapClinicVisit(MySqlDataReader reader)
     {
         var visit = new ClinicVisit
         {
             Id = reader.GetInt32(reader.GetOrdinal("Id")),
             VisitCode = reader.GetString(reader.GetOrdinal("VisitCode")),
             PatientId = reader.GetInt32(reader.GetOrdinal("PatientId")),
-            VisitDate = DateTime.Parse(reader.GetString(reader.GetOrdinal("VisitDate"))),
+            VisitDate = reader.GetDateTime(reader.GetOrdinal("VisitDate")),
             TimeIn = reader.GetString(reader.GetOrdinal("TimeIn")),
             TimeOut = reader.IsDBNull(reader.GetOrdinal("TimeOut")) ? "" : reader.GetString(reader.GetOrdinal("TimeOut")),
             ChiefComplaint = reader.GetString(reader.GetOrdinal("ChiefComplaint")),
@@ -778,7 +726,6 @@ public class ClinicService
             Remarks = reader.IsDBNull(reader.GetOrdinal("Remarks")) ? "" : reader.GetString(reader.GetOrdinal("Remarks")),
         };
 
-        // Joined columns
         if (HasColumn(reader, "PatientName") && !reader.IsDBNull(reader.GetOrdinal("PatientName")))
             visit.PatientName = reader.GetString(reader.GetOrdinal("PatientName"));
         if (HasColumn(reader, "PatientCode") && !reader.IsDBNull(reader.GetOrdinal("PatientCode")))
@@ -800,12 +747,12 @@ public class ClinicService
         return visit;
     }
 
-    private static StockTransaction MapStockTransaction(SqliteDataReader reader)
+    private static StockTransaction MapStockTransaction(MySqlDataReader reader)
     {
         return new StockTransaction
         {
             Id = reader.GetInt32(reader.GetOrdinal("Id")),
-            TransactionDate = DateTime.Parse(reader.GetString(reader.GetOrdinal("TransactionDate"))),
+            TransactionDate = reader.GetDateTime(reader.GetOrdinal("TransactionDate")),
             MedicineId = reader.GetInt32(reader.GetOrdinal("MedicineId")),
             MedicineName = HasColumn(reader, "MedicineName") && !reader.IsDBNull(reader.GetOrdinal("MedicineName")) ? reader.GetString(reader.GetOrdinal("MedicineName")) : "",
             TransactionType = reader.GetString(reader.GetOrdinal("TransactionType")),
@@ -817,7 +764,7 @@ public class ClinicService
         };
     }
 
-    private static bool HasColumn(SqliteDataReader reader, string columnName)
+    private static bool HasColumn(MySqlDataReader reader, string columnName)
     {
         for (int i = 0; i < reader.FieldCount; i++)
         {
@@ -869,9 +816,7 @@ public class ClinicService
 
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
-        {
             list.Add(MapUserAccount(reader));
-        }
         return list;
     }
 
@@ -909,8 +854,8 @@ public class ClinicService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             INSERT INTO Users (Username, Password, FullName, Role, IsActive, CreatedAt)
-            VALUES (@u, @p, @fn, @role, @active, datetime('now'));
-            SELECT last_insert_rowid();";
+            VALUES (@u, @p, @fn, @role, @active, NOW());
+            SELECT LAST_INSERT_ID();";
 
         cmd.Parameters.AddWithValue("@u", user.Username.Trim());
         cmd.Parameters.AddWithValue("@p", user.Password);
@@ -965,7 +910,7 @@ public class ClinicService
         return cmd.ExecuteNonQuery() > 0;
     }
 
-    private static UserAccount MapUserAccount(SqliteDataReader reader)
+    private static UserAccount MapUserAccount(MySqlDataReader reader)
     {
         return new UserAccount
         {
@@ -975,10 +920,8 @@ public class ClinicService
             FullName = reader.GetString(reader.GetOrdinal("FullName")),
             Role = reader.GetString(reader.GetOrdinal("Role")),
             IsActive = reader.GetInt32(reader.GetOrdinal("IsActive")) == 1,
-            CreatedAt = DateTime.TryParse(reader.GetString(reader.GetOrdinal("CreatedAt")), out var dt) ? dt : DateTime.UtcNow
+            CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
         };
     }
     #endregion
 }
-
-

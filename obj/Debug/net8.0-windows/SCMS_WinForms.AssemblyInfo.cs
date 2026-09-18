@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SCMS_WinForms")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+30677d6966f5f428ac55909335225dda76fb3ea5")]
 [assembly: System.Reflection.AssemblyProductAttribute("SCMS_WinForms")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SCMS_WinForms")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
