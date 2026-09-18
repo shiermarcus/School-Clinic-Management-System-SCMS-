@@ -7,7 +7,7 @@ using SCMS_WinForms.Models;
 using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms.Forms;
-
+//asdasd
 public class MedicineDetailForm : Form
 {
     private readonly ClinicService _service;
