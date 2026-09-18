@@ -185,4 +185,9 @@ public class UserAccount
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
+public static class ClinicSession
+{
+    public static UserAccount? CurrentUser { get; set; }
+}
+
 

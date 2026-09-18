@@ -12,6 +12,7 @@ namespace SCMS_WinForms.Forms;
 public class VisitsForm : UserControl
 {
     private readonly ClinicService _service;
+    private readonly UserAccount? _currentUser;
     private TextBox txtSearch = null!;
     private ComboBox cmbDispositionFilter = null!;
     private DataGridView gridVisits = null!;
@@ -20,9 +21,10 @@ public class VisitsForm : UserControl
     private Button btnRefresh = null!;
     private Label lblCount = null!;
 
-    public VisitsForm(ClinicService service)
+    public VisitsForm(ClinicService service, UserAccount? currentUser = null)
     {
         _service = service;
+        _currentUser = currentUser;
         InitializeComponent();
         LoadVisits();
     }
@@ -305,7 +307,7 @@ public class VisitsForm : UserControl
 
     private void BtnNewVisit_Click(object? sender, EventArgs e)
     {
-        using var dlg = new NewVisitForm(_service);
+        using var dlg = new NewVisitForm(_service, _currentUser);
         if (dlg.ShowDialog() == DialogResult.OK)
         {
             LoadVisits();
@@ -336,7 +338,7 @@ public class VisitsForm : UserControl
             return;
         }
 
-        using var dlg = new ClinicSlipForm(selected, _service);
+        using var dlg = new ClinicSlipForm(selected, _service, _currentUser);
         dlg.ShowDialog();
         LoadVisits();
     }

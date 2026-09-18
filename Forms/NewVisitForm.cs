@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -12,6 +12,7 @@ namespace SCMS_WinForms.Forms;
 public class NewVisitForm : Form
 {
     private readonly ClinicService _service;
+    private readonly string _nurseName;
     private ComboBox cmbPatients = null!;
     private TextBox txtTimeIn = null!;
     private TextBox txtTimeOut = null!;
@@ -33,9 +34,10 @@ public class NewVisitForm : Form
 
     public ClinicVisit? CreatedVisit { get; private set; }
 
-    public NewVisitForm(ClinicService service)
+    public NewVisitForm(ClinicService service, UserAccount? currentUser = null)
     {
         _service = service;
+        _nurseName = currentUser?.FullName ?? "Nurse Joyce Alcantara, RN";
         InitializeComponent();
         LoadPatientsAndMedicines();
     }
@@ -272,7 +274,7 @@ public class NewVisitForm : Form
         cmbDisposition.Items.AddRange(new object[] { "Returned to Class", "Sent Home", "Resting in Clinic", "Referred to Hospital", "Observation" });
         cmbDisposition.SelectedIndex = 0;
 
-        txtNurse = new TextBox { Location = new Point(345, cy), Size = new Size(321, 28), Text = "Nurse Joyce Alcantara, RN", Font = new Font("Segoe UI", 9.5f) };
+        txtNurse = new TextBox { Location = new Point(345, cy), Size = new Size(321, 28), Text = _nurseName, Font = new Font("Segoe UI", 9.5f) };
         card5.Controls.Add(cmbDisposition);
         card5.Controls.Add(txtNurse);
         cy += 36;
@@ -395,7 +397,7 @@ public class NewVisitForm : Form
 
             if (res == DialogResult.Yes)
             {
-                using var slip = new ClinicSlipForm(CreatedVisit, _service);
+                using var slip = new ClinicSlipForm(CreatedVisit, _service, new UserAccount { FullName = _nurseName });
                 slip.ShowDialog();
             }
 

@@ -2,6 +2,7 @@ using System;
 using System.Windows.Forms;
 using SCMS_WinForms.Data;
 using SCMS_WinForms.Forms;
+using SCMS_WinForms.Models;
 using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms;
@@ -22,6 +23,7 @@ static class Program
         using var login = new LoginForm(service);
         if (login.ShowDialog() == DialogResult.OK && login.CurrentUser != null)
         {
+            ClinicSession.CurrentUser = login.CurrentUser;
             Application.Run(new MainForm(db, service, login.CurrentUser));
         }
     }    

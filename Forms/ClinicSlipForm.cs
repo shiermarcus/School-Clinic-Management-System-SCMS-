@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Printing;
@@ -13,6 +13,7 @@ public class ClinicSlipForm : Form
 {
     private readonly ClinicVisit _visit;
     private readonly ClinicService? _service;
+    private readonly string _nurseName;
     private PrintDocument printDoc = null!;
 
     private Panel pnlSlipCard = null!;
@@ -20,10 +21,26 @@ public class ClinicSlipForm : Form
     private CheckBox chkRest = null!;
     private CheckBox chkHome = null!;
 
-    public ClinicSlipForm(ClinicVisit visit, ClinicService? service = null)
+    public ClinicSlipForm(ClinicVisit visit, ClinicService? service = null, UserAccount? currentUser = null)
     {
         _visit = visit;
         _service = service;
+
+        // Use the currently logged-in user's name across the application session
+        var activeUser = currentUser ?? ClinicSession.CurrentUser;
+        if (activeUser != null && !string.IsNullOrWhiteSpace(activeUser.FullName))
+        {
+            _nurseName = activeUser.FullName;
+        }
+        else if (!string.IsNullOrWhiteSpace(visit.AttendingNurse))
+        {
+            _nurseName = visit.AttendingNurse;
+        }
+        else
+        {
+            _nurseName = "Attending School Nurse";
+        }
+
         InitializeComponent();
     }
 
@@ -342,7 +359,7 @@ public class ClinicSlipForm : Form
         int sigY = y;
         var lblSig1Name = new Label
         {
-            Text = string.IsNullOrWhiteSpace(_visit.AttendingNurse) ? "Nurse Joyce Alcantara, RN" : _visit.AttendingNurse,
+            Text = _nurseName,
             Font = new Font("Segoe UI", 10f, FontStyle.Bold),
             ForeColor = AppColors.TextMain,
             TextAlign = ContentAlignment.MiddleCenter,
@@ -538,7 +555,7 @@ public class ClinicSlipForm : Form
         int sigCol2 = marginX + docW - 300;
         int sigW = 260;
 
-        string nurse = string.IsNullOrWhiteSpace(_visit.AttendingNurse) ? "Nurse Joyce Alcantara, RN" : _visit.AttendingNurse;
+        string nurse = _nurseName;
         g.DrawString(nurse, boldFont, Brushes.Black, new RectangleF(sigCol1, curY, sigW, 20), centerFormat);
         g.DrawLine(linePen, sigCol1, curY + 22, sigCol1 + sigW, curY + 22);
         g.DrawString("Attending School Nurse Signature", subFont, Brushes.Gray, new RectangleF(sigCol1, curY + 25, sigW, 20), centerFormat);

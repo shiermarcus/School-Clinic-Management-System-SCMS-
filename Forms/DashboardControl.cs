@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -12,6 +12,7 @@ public class DashboardControl : UserControl
 {
     private readonly ClinicService _service;
     private readonly Action<string>? _navigateCallback;
+    private readonly UserAccount? _currentUser;
 
     private Label lblTotalPatients = null!;
     private Label lblVisitsToday = null!;
@@ -21,10 +22,11 @@ public class DashboardControl : UserControl
     private DataGridView gridRecentVisits = null!;
     private DataGridView gridLowStock = null!;
 
-    public DashboardControl(ClinicService service, Action<string>? navigateCallback = null)
+    public DashboardControl(ClinicService service, Action<string>? navigateCallback = null, UserAccount? currentUser = null)
     {
         _service = service;
         _navigateCallback = navigateCallback;
+        _currentUser = currentUser;
         InitializeComponent();
         LoadDashboard();
     }
@@ -114,7 +116,7 @@ public class DashboardControl : UserControl
         var btnNewConsult = new Button { Text = "➕ Record Consultation", Size = new Size(190, 36), Margin = new Padding(0, 0, 10, 0) };
         AppColors.StylePrimaryButton(btnNewConsult);
         btnNewConsult.Click += (s, e) => {
-            using var dlg = new NewVisitForm(_service);
+            using var dlg = new NewVisitForm(_service, _currentUser);
             if (dlg.ShowDialog() == DialogResult.OK) LoadDashboard();
         };
 
@@ -179,7 +181,7 @@ public class DashboardControl : UserControl
         {
             if (gridRecentVisits.SelectedRows.Count > 0 && gridRecentVisits.SelectedRows[0].Tag is ClinicVisit v)
             {
-                using var slip = new ClinicSlipForm(v, _service);
+                using var slip = new ClinicSlipForm(v, _service, _currentUser);
                 slip.ShowDialog();
                 LoadDashboard();
             }

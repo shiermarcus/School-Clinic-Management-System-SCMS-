@@ -30,6 +30,7 @@ public class MainForm : Form
         _db = db ?? new ClinicDatabase();
         _service = service ?? new ClinicService(_db);
         _currentUser = currentUser ?? new UserAccount { FullName = "Administrator", Role = "Admin", Username = "admin" };
+        ClinicSession.CurrentUser = _currentUser;
 
         InitializeComponent();
         NavigateTo("Dashboard");
@@ -194,8 +195,10 @@ public class MainForm : Form
                 if (login.ShowDialog() == DialogResult.OK && login.CurrentUser != null)
                 {
                     _currentUser = login.CurrentUser;
+                    ClinicSession.CurrentUser = login.CurrentUser;
                     UpdateUserProfile();
                     RebuildNavButtons();
+                    RebuildViews();
                     this.Show();
                     NavigateTo("Dashboard");
                 }
@@ -243,9 +246,9 @@ public class MainForm : Form
         pnlContent.BringToFront();
 
         // 3. Preload all views
-        _views["Dashboard"] = new DashboardControl(_service, NavigateTo);
+        _views["Dashboard"] = new DashboardControl(_service, NavigateTo, _currentUser);
         _views["Patients"] = new PatientsForm(_service);
-        _views["Visits"] = new VisitsForm(_service);
+        _views["Visits"] = new VisitsForm(_service, _currentUser);
         _views["Inventory"] = new InventoryForm(_service);
         _views["Transactions"] = new TransactionsForm(_service);
         _views["Reports"] = new ReportsForm(_service);
@@ -256,6 +259,23 @@ public class MainForm : Form
     {
         lblNurseName.Text = _currentUser.FullName;
         lblNurseRole.Text = $"       On Duty  •  {_currentUser.Role}";
+    }
+
+    private void RebuildViews()
+    {
+        foreach (var view in _views.Values)
+        {
+            view.Dispose();
+        }
+        _views.Clear();
+
+        _views["Dashboard"] = new DashboardControl(_service, NavigateTo, _currentUser);
+        _views["Patients"] = new PatientsForm(_service);
+        _views["Visits"] = new VisitsForm(_service, _currentUser);
+        _views["Inventory"] = new InventoryForm(_service);
+        _views["Transactions"] = new TransactionsForm(_service);
+        _views["Reports"] = new ReportsForm(_service);
+        _views["Users"] = new UsersForm(_service);
     }
 
     private void RebuildNavButtons()

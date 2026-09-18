@@ -535,7 +535,7 @@ public class ClinicService
 
         using (var cmd = conn.CreateCommand())
         {
-            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE Disposition = 'Bed Rest in Clinic' AND (TimeOut IS NULL OR TimeOut = '');";
+            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE Disposition = 'Resting in Clinic' AND (TimeOut IS NULL OR TimeOut = '');";
             stats.ActiveRestingPatients = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
