@@ -112,11 +112,11 @@ public class InventoryForm : UserControl
         cmbStatusFilter = new ComboBox
         {
             Location = new Point(355, 8),
-            Size = new Size(115, 32),
+            Size = new Size(125, 32),
             Font = new Font("Segoe UI", 9.5f),
             DropDownStyle = ComboBoxStyle.DropDownList
         };
-        cmbStatusFilter.Items.AddRange(new object[] { "All Status", "In Stock", "Low Stock", "Out of Stock", "Expired" });
+        cmbStatusFilter.Items.AddRange(new object[] { "All Status", "In Stock", "Low Stock", "Out of Stock", "Expiring", "Expired" });
         cmbStatusFilter.SelectedIndex = 0;
         cmbStatusFilter.SelectedIndexChanged += (s, e) => FilterData();
 
@@ -208,15 +208,15 @@ public class InventoryForm : UserControl
     {
         gridMedicines.Columns.Clear();
         gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", Visible = false });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "SKU Code", Width = 95 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Brand", HeaderText = "Brand Name", Width = 160 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Generic", HeaderText = "Generic & Strength", Width = 180 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Category", HeaderText = "Therapeutic Class", Width = 140 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Stock", HeaderText = "Stock on Hand", Width = 120 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Reorder", HeaderText = "Min. Reorder", Width = 110 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Expiry", HeaderText = "Expiration", Width = 110 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Location", HeaderText = "Storage Location", Width = 130 });
-        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "Inventory Status", Width = 130 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "SKU Code", FillWeight = 85, MinimumWidth = 80 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Brand", HeaderText = "Brand Name", FillWeight = 140, MinimumWidth = 120 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Generic", HeaderText = "Generic & Strength", FillWeight = 160, MinimumWidth = 140 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Category", HeaderText = "Therapeutic Class", FillWeight = 120, MinimumWidth = 100 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Stock", HeaderText = "Stock on Hand", FillWeight = 95, MinimumWidth = 85 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Reorder", HeaderText = "Min. Reorder", FillWeight = 90, MinimumWidth = 80 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Expiry", HeaderText = "Expiration", FillWeight = 95, MinimumWidth = 85 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Location", HeaderText = "Storage Location", FillWeight = 105, MinimumWidth = 90 });
+        gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "Inventory Status", FillWeight = 110, MinimumWidth = 100 });
     }
 
     // Custom badge painting for status column
@@ -237,7 +237,7 @@ public class InventoryForm : UserControl
                     bgPill = AppColors.DangerLight;
                     textPill = AppColors.DangerText;
                 }
-                else if (status == "Low Stock")
+                else if (status == "Low Stock" || status == "Expiring")
                 {
                     bgPill = AppColors.WarningLight;
                     textPill = AppColors.WarningText;
@@ -299,7 +299,9 @@ public class InventoryForm : UserControl
         else if (status == "In Stock")
             list = list.Where(m => m.CurrentStock > m.ReorderLevel).ToList();
         else if (status == "Expired")
-            list = list.Where(m => DateTime.TryParse(m.ExpiryDate, out var exp) && exp < DateTime.Now).ToList();
+            list = list.Where(m => DateTime.TryParse(m.ExpiryDate, out var exp) && exp.Date < DateTime.Today).ToList();
+        else if (status == "Expiring")
+            list = list.Where(m => DateTime.TryParse(m.ExpiryDate, out var exp) && exp.Date >= DateTime.Today && (exp.Date - DateTime.Today).TotalDays <= 14).ToList();
 
         ApplyListToGrid(list);
     }
@@ -310,12 +312,15 @@ public class InventoryForm : UserControl
         foreach (var m in list)
         {
             string statusStr = "In Stock";
-            bool isExpired = DateTime.TryParse(m.ExpiryDate, out var exp) && exp < DateTime.Now;
-            bool isLow = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
-            bool isOut = m.CurrentStock <= 0;
+            bool hasExpiry = DateTime.TryParse(m.ExpiryDate, out var exp);
+            bool isExpired  = hasExpiry && exp.Date < DateTime.Today;
+            bool isExpiring = hasExpiry && !isExpired && (exp.Date - DateTime.Today).TotalDays <= 14;
+            bool isOut  = m.CurrentStock <= 0;
+            bool isLow  = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
 
-            if (isExpired) statusStr = "Expired";
+            if (isExpired)  statusStr = "Expired";
             else if (isOut) statusStr = "Out of Stock";
+            else if (isExpiring) statusStr = "Expiring";
             else if (isLow) statusStr = "Low Stock";
 
             int idx = gridMedicines.Rows.Add(

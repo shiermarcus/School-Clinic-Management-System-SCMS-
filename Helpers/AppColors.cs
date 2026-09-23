@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -143,5 +143,42 @@ public static class AppColors
         grid.ReadOnly = true;
         grid.RowHeadersVisible = false;
         grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+    }
+
+    private static Icon? _cachedAppIcon;
+    private static bool _iconLoaded;
+
+    /// <summary>
+    /// Applies the custom application icon (Assets/logo.ico) to the specified form.
+    /// </summary>
+    public static void ApplyAppIcon(Form form)
+    {
+        if (!_iconLoaded)
+        {
+            _iconLoaded = true;
+            try
+            {
+                var iconPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "logo.ico");
+                var pngPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "logo-web.png");
+                if (System.IO.File.Exists(iconPath))
+                {
+                    _cachedAppIcon = new Icon(iconPath);
+                }
+                else if (System.IO.File.Exists(pngPath))
+                {
+                    using var bmp = new Bitmap(pngPath);
+                    _cachedAppIcon = Icon.FromHandle(new Bitmap(bmp, 32, 32).GetHicon());
+                }
+            }
+            catch
+            {
+                // Fallback gracefully if icon cannot be loaded
+            }
+        }
+
+        if (_cachedAppIcon != null)
+        {
+            form.Icon = _cachedAppIcon;
+        }
     }
 }

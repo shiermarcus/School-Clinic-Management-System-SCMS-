@@ -541,8 +541,8 @@ public class ClinicService
 
         var allMeds = GetAllMedicines();
         stats.LowStockCount = allMeds.Count(m => m.CurrentStock <= m.ReorderLevel);
-        stats.ExpiredOrNearExpiryCount = allMeds.Count(m => (m.IsExpired || m.IsNearExpiry) && m.CurrentStock > m.ReorderLevel);
-        stats.LowStockMedicines = allMeds.Where(m => m.CurrentStock <= m.ReorderLevel || m.IsExpired || m.IsNearExpiry).Take(5).ToList();
+        stats.ExpiredOrNearExpiryCount = allMeds.Count(m => (m.IsExpired || m.IsExpiringSoon) && m.CurrentStock > m.ReorderLevel);
+        stats.LowStockMedicines = allMeds.Where(m => m.CurrentStock <= m.ReorderLevel || m.IsExpiringSoon).Take(5).ToList();
         stats.RecentVisits = GetAllVisits().Take(6).ToList();
 
         // Last 7 days visit trend (MySQL - no recursive CTE needed)

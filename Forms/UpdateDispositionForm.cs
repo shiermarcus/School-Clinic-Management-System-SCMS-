@@ -34,6 +34,7 @@ public class UpdateDispositionForm : Form
         this.MinimizeBox = false;
         this.BackColor = AppColors.BgMain;
         this.Font = AppColors.BodyFont;
+        AppColors.ApplyAppIcon(this);
 
         // 1. TOP HEADER
         var pnlHeader = new Panel

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -147,14 +147,14 @@ public class TransactionsForm : UserControl
     private void SetupColumns()
     {
         gridTrans.Columns.Clear();
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Date", HeaderText = "Date & Timestamp", Width = 145 });
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Medicine", HeaderText = "Medicine Item", Width = 200 });
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Type", HeaderText = "Movement Type", Width = 130 });
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Qty", HeaderText = "Quantity", Width = 95 });
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Balance", HeaderText = "Balance After", Width = 110 });
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Ref", HeaderText = "Reference / Visit Code", Width = 150 });
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Staff", HeaderText = "Authorized Nurse", Width = 160 });
-        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Notes", HeaderText = "Notes / Batch Details", Width = 190 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Date", HeaderText = "Date & Timestamp", FillWeight = 110, MinimumWidth = 100 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Medicine", HeaderText = "Medicine Item", FillWeight = 160, MinimumWidth = 140 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Type", HeaderText = "Movement Type", FillWeight = 95, MinimumWidth = 85 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Qty", HeaderText = "Quantity", FillWeight = 75, MinimumWidth = 65 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Balance", HeaderText = "Balance After", FillWeight = 85, MinimumWidth = 75 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Ref", HeaderText = "Reference / Visit Code", FillWeight = 120, MinimumWidth = 100 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Staff", HeaderText = "Authorized Nurse", FillWeight = 120, MinimumWidth = 100 });
+        gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Notes", HeaderText = "Notes / Batch Details", FillWeight = 150, MinimumWidth = 120 });
     }
 
     public void LoadMedicinesAndTransactions()

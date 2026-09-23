@@ -1,0 +1,29 @@
+NEED TO FIX
+    The application opens without XAMPP running, but it still saves data to the database.
+        Options: 
+                1. Run MySQL as a Background Windows Service: Keep using your current MySQL database, 
+                    but configure it to start automatically in the background as a Windows service 
+                    when the computer boots up.
+
+                2. Migrate to SQLite: Switch to a file-based database (SQLite). This requires zero server 
+                software, runs entirely within your application's folder, and is perfect for standalone 
+                desktop apps.
+
+                3. Use an Online/Cloud Database: Move your database to an online server. Your app will connect 
+                over the internet and always work as long as the PC is online.
+
+BUGS TO FIX
+    None for now.
+
+FIXED BUGS
+    (9/24/26) - Fixed an issue where the status would not update when the expiration date was modified.
+    (9/24/26) - Added a dashboard expiration alert (triggers 14 days before expiration).
+    (9/24/26) - Fixed the design layout size (now displays in full screen).
+    (9/24/26) - Fixed the UI responsiveness bug.
+    (9/24/26) - Fixed the Application icon (now displays in the title bar top-left corner, taskbar, Alt + Tab,
+                other forms and the executable file icon).
+    (9/25/26) - Changed the name of the run_winforms.bat file into School Clinic Management System.bat.
+
+
+UPDATES
+    (9/24/26) - The GridView now indicates when a medicine is about to expire.

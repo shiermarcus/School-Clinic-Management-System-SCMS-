@@ -42,8 +42,12 @@ public class MainForm : Form
         this.Size = new Size(1366, 768);
         this.MinimumSize = new Size(1150, 720);
         this.StartPosition = FormStartPosition.CenterScreen;
+        this.WindowState = FormWindowState.Maximized;
         this.BackColor = AppColors.BgMain;
         this.Font = AppColors.BodyFont;
+
+        // Set window icon (title bar top-left, taskbar, Alt+Tab)
+        AppColors.ApplyAppIcon(this);
 
         // 1. SIDEBAR CONTAINER (Left, 260px)
         pnlSidebar = new Panel

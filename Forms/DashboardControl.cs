@@ -78,21 +78,23 @@ public class DashboardControl : UserControl
         pnlHeader.Controls.Add(lblSub);
         pnlHeader.Controls.Add(btnRefresh);
 
-        // 2. SCROLLABLE BODY PANEL
+        // 2. MAIN BODY — fully docked, no AutoScroll, no absolute positions
         var pnlBody = new Panel
         {
             Dock = DockStyle.Fill,
-            AutoScroll = true,
+            AutoScroll = false,
             BackColor = AppColors.BgMain
         };
 
-        // 2A. 4 KPI STATS ROW
+        // 2A. KPI STATS ROW — docked Top, wraps automatically
         var pnlCards = new FlowLayoutPanel
         {
-            Location = new Point(0, 5),
-            Size = new Size(1060, 115),
+            Dock = DockStyle.Top,
+            Height = 120,
             WrapContents = false,
-            BackColor = AppColors.BgMain
+            FlowDirection = FlowDirection.LeftToRight,
+            BackColor = AppColors.BgMain,
+            Padding = new Padding(0, 5, 0, 8)
         };
 
         pnlCards.Controls.Add(CreateKpiCard("TOTAL REGISTERED PATIENTS", "0", out lblTotalPatients, AppColors.Primary));
@@ -100,17 +102,28 @@ public class DashboardControl : UserControl
         pnlCards.Controls.Add(CreateKpiCard("RESTING IN CLINIC NOW", "0", out lblResting, AppColors.Warning));
         pnlCards.Controls.Add(CreateKpiCard("LOW STOCK & EXPIRED ALERTS", "0", out lblLowStock, AppColors.Danger));
 
-        pnlBody.Controls.Add(pnlCards);
+        // Resize KPI cards proportionally when window width changes
+        pnlCards.Resize += (s, e) =>
+        {
+            int gap = 12;
+            int available = pnlCards.ClientSize.Width - (gap * 3);
+            int cardW = Math.Max(available / 4, 200);
+            foreach (Control c in pnlCards.Controls)
+            {
+                c.Width = cardW;
+                c.Height = 102;
+            }
+        };
 
-        // 2B. QUICK ACTION BUTTONS ROW
-        int curY = 130;
+        // 2B. QUICK ACTION BUTTONS ROW — docked Top
         var pnlActions = new FlowLayoutPanel
         {
-            Location = new Point(0, curY),
-            Size = new Size(1060, 45),
+            Dock = DockStyle.Top,
+            Height = 50,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
-            BackColor = AppColors.BgMain
+            BackColor = AppColors.BgMain,
+            Padding = new Padding(0, 4, 0, 4)
         };
 
         var btnNewConsult = new Button { Text = "➕ Record Consultation", Size = new Size(190, 36), Margin = new Padding(0, 0, 10, 0) };
@@ -134,29 +147,46 @@ public class DashboardControl : UserControl
         pnlActions.Controls.Add(btnNewConsult);
         pnlActions.Controls.Add(btnNewPatient);
         pnlActions.Controls.Add(btnRestock);
-        pnlBody.Controls.Add(pnlActions);
 
-        // 2C. TABLES ROW (Recent Consultations + Low Stock Attention)
-        curY = 190;
+        // 2C. TWO-COLUMN TABLE AREA — 60/40 split via TableLayoutPanel (Fill)
+        var tblCards = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            BackColor = AppColors.BgMain,
+            Padding = new Padding(0, 8, 0, 0),
+            CellBorderStyle = TableLayoutPanelCellBorderStyle.None
+        };
+        tblCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60f));
+        tblCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40f));
+        tblCards.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
         // Left Card: Recent Consultations
         var pnlRecentCard = new Panel
         {
-            Location = new Point(0, curY),
-            Size = new Size(620, 390),
-            BackColor = Color.White
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            Margin = new Padding(0, 0, 8, 0)
         };
         pnlRecentCard.Paint += (s, e) => {
             using var pen = new Pen(AppColors.CardBorder, 1);
             e.Graphics.DrawRectangle(pen, 0, 0, pnlRecentCard.Width - 1, pnlRecentCard.Height - 1);
         };
 
+        var pnlRecentHeader = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 46,
+            BackColor = Color.White,
+            Padding = new Padding(18, 10, 18, 6)
+        };
         var lblRecentHeader = new Label
         {
             Text = "Recent Consultations",
             Font = AppColors.SubHeaderFont,
             ForeColor = AppColors.TextMain,
-            Location = new Point(18, 14),
+            Dock = DockStyle.Left,
             AutoSize = true
         };
         var lblRecentHint = new Label
@@ -164,18 +194,14 @@ public class DashboardControl : UserControl
             Text = "(Double-click to view / print slip)",
             Font = AppColors.SmallFont,
             ForeColor = AppColors.TextMuted,
-            Location = new Point(190, 18),
-            AutoSize = true
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(8, 0, 0, 0)
         };
-        pnlRecentCard.Controls.Add(lblRecentHeader);
-        pnlRecentCard.Controls.Add(lblRecentHint);
+        pnlRecentHeader.Controls.Add(lblRecentHint);
+        pnlRecentHeader.Controls.Add(lblRecentHeader);
 
-        gridRecentVisits = new DataGridView
-        {
-            Location = new Point(1, 48),
-            Size = new Size(618, 340),
-            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
-        };
+        gridRecentVisits = new DataGridView { Dock = DockStyle.Fill };
         AppColors.StyleGrid(gridRecentVisits);
         gridRecentVisits.DoubleClick += (s, e) =>
         {
@@ -186,40 +212,55 @@ public class DashboardControl : UserControl
                 LoadDashboard();
             }
         };
-        pnlRecentCard.Controls.Add(gridRecentVisits);
-        pnlBody.Controls.Add(pnlRecentCard);
 
-        // Right Card: Low Stock
+        pnlRecentCard.Controls.Add(gridRecentVisits);
+        pnlRecentCard.Controls.Add(pnlRecentHeader);
+
+        // Right Card: Low Stock / Alerts
         var pnlStockCard = new Panel
         {
-            Location = new Point(640, curY),
-            Size = new Size(420, 390),
-            BackColor = Color.White
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            Margin = new Padding(8, 0, 0, 0)
         };
         pnlStockCard.Paint += (s, e) => {
             using var pen = new Pen(AppColors.CardBorder, 1);
             e.Graphics.DrawRectangle(pen, 0, 0, pnlStockCard.Width - 1, pnlStockCard.Height - 1);
         };
 
+        var pnlStockHeader = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 46,
+            BackColor = Color.White,
+            Padding = new Padding(18, 10, 18, 6)
+        };
         var lblStockHeader = new Label
         {
             Text = "⚠️  Low Stock Attention",
             Font = AppColors.SubHeaderFont,
             ForeColor = AppColors.Danger,
-            Location = new Point(18, 14),
+            Dock = DockStyle.Fill,
             AutoSize = true
         };
-        pnlStockCard.Controls.Add(lblStockHeader);
+        pnlStockHeader.Controls.Add(lblStockHeader);
 
-        gridLowStock = new DataGridView
-        {
-            Location = new Point(1, 48),
-            Size = new Size(418, 340),
-            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
-        };
+        gridLowStock = new DataGridView { Dock = DockStyle.Fill };
         AppColors.StyleGrid(gridLowStock);
+
         pnlStockCard.Controls.Add(gridLowStock);
-        pnlBody.Controls.Add(pnlStockCard);
+        pnlStockCard.Controls.Add(pnlStockHeader);
+
+        tblCards.Controls.Add(pnlRecentCard, 0, 0);
+        tblCards.Controls.Add(pnlStockCard, 1, 0);
+
+        // Build pnlBody in correct docking order (Fill last / BringToFront)
+        pnlBody.Controls.Add(tblCards);   // Fill
+        pnlBody.Controls.Add(pnlActions); // Top (added after so it docks above Fill)
+        pnlBody.Controls.Add(pnlCards);   // Top
+        pnlCards.SendToBack();
+        pnlActions.SendToBack();
+        tblCards.BringToFront();
 
         // CRITICAL DOCKING SEQUENCE
         this.Controls.Add(pnlBody);
@@ -273,16 +314,16 @@ public class DashboardControl : UserControl
     private void SetupGrids()
     {
         gridRecentVisits.Columns.Clear();
-        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Visit ID", Width = 85 });
-        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Patient", HeaderText = "Patient Name", Width = 150 });
-        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Complaint", HeaderText = "Chief Complaint", Width = 160 });
-        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Disposition", HeaderText = "Disposition", Width = 120 });
-        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Time", HeaderText = "Time", Width = 85 });
+        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Visit ID", FillWeight = 85, MinimumWidth = 75 });
+        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Patient", HeaderText = "Patient Name", FillWeight = 160, MinimumWidth = 120 });
+        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Complaint", HeaderText = "Chief Complaint", FillWeight = 180, MinimumWidth = 140 });
+        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Disposition", HeaderText = "Disposition", FillWeight = 130, MinimumWidth = 110 });
+        gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Time", HeaderText = "Time", FillWeight = 85, MinimumWidth = 75 });
 
         gridLowStock.Columns.Clear();
-        gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Brand", HeaderText = "Medicine Item", Width = 170 });
-        gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Stock", HeaderText = "Stock", Width = 110 });
-        gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Reorder", HeaderText = "Reorder Level", Width = 110 });
+        gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Brand", HeaderText = "Medicine Item", FillWeight = 180, MinimumWidth = 130 });
+        gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Stock", HeaderText = "Stock", FillWeight = 90, MinimumWidth = 70 });
+        gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Reorder", HeaderText = "Reorder Level", FillWeight = 100, MinimumWidth = 80 });
     }
 
     public void LoadDashboard()
@@ -305,8 +346,18 @@ public class DashboardControl : UserControl
             gridLowStock.Rows.Clear();
             foreach (var m in stats.LowStockMedicines)
             {
-                int idx = gridLowStock.Rows.Add(m.BrandName, $"{m.CurrentStock} {m.Unit}", $"{m.ReorderLevel} {m.Unit}");
-                if (m.CurrentStock <= 0)
+                string stockDisplay = $"{m.CurrentStock} {m.Unit}";
+                string reorderDisplay = $"{m.ReorderLevel} {m.Unit}";
+
+                if (m.IsExpiringSoon)
+                {
+                    int daysLeft = m.DaysUntilExpiry ?? 0;
+                    string expiryAlert = daysLeft == 0 ? "Expiring today!" : $"Expires in {daysLeft}d";
+                    reorderDisplay += $" ({expiryAlert})";
+                }
+
+                int idx = gridLowStock.Rows.Add(m.BrandName, stockDisplay, reorderDisplay);
+                if (m.CurrentStock <= 0 || m.IsExpired)
                 {
                     gridLowStock.Rows[idx].DefaultCellStyle.BackColor = AppColors.DangerLight;
                 }

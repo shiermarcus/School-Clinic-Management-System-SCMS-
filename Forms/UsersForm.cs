@@ -197,7 +197,8 @@ public class UsersForm : UserControl
             Name = "ColUsername",
             HeaderText = "Username",
             DataPropertyName = "Username",
-            Width = 140
+            FillWeight = 110,
+            MinimumWidth = 100
         });
 
         gridUsers.Columns.Add(new DataGridViewTextBoxColumn
@@ -205,7 +206,8 @@ public class UsersForm : UserControl
             Name = "ColFullName",
             HeaderText = "Full Name / Title",
             DataPropertyName = "FullName",
-            AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            FillWeight = 180,
+            MinimumWidth = 140
         });
 
         gridUsers.Columns.Add(new DataGridViewTextBoxColumn
@@ -213,7 +215,8 @@ public class UsersForm : UserControl
             Name = "ColRole",
             HeaderText = "Role",
             DataPropertyName = "Role",
-            Width = 130
+            FillWeight = 90,
+            MinimumWidth = 80
         });
 
         gridUsers.Columns.Add(new DataGridViewTextBoxColumn
@@ -221,7 +224,8 @@ public class UsersForm : UserControl
             Name = "ColStatus",
             HeaderText = "Account Status",
             DataPropertyName = "StatusText",
-            Width = 140
+            FillWeight = 100,
+            MinimumWidth = 90
         });
 
         gridUsers.Columns.Add(new DataGridViewTextBoxColumn
@@ -229,7 +233,8 @@ public class UsersForm : UserControl
             Name = "ColCreatedAt",
             HeaderText = "Date Created",
             DataPropertyName = "CreatedAtText",
-            Width = 140
+            FillWeight = 110,
+            MinimumWidth = 100
         });
 
         gridUsers.CellFormatting += GridUsers_CellFormatting;
@@ -414,6 +419,7 @@ public class UserAccountDialog : Form
         this.MinimizeBox = false;
         this.BackColor = AppColors.BgMain;
         this.Font = AppColors.BodyFont;
+        AppColors.ApplyAppIcon(this);
 
         var pnlContainer = new Panel
         {

@@ -52,6 +52,7 @@ public class NewVisitForm : Form
         this.MinimizeBox = false;
         this.BackColor = AppColors.BgMain;
         this.Font = AppColors.BodyFont;
+        AppColors.ApplyAppIcon(this);
 
         // 1. TOP HEADER PANEL
         var pnlHeader = new Panel

@@ -9,6 +9,7 @@
     <!-- Disable git source tracking to avoid permission errors on locked .vs/ files -->
     <EmbedUntrackedSources>false</EmbedUntrackedSources>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

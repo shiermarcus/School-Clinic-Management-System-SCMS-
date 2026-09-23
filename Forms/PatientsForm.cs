@@ -185,14 +185,14 @@ public class PatientsForm : UserControl
     {
         gridPatients.Columns.Clear();
         gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", Visible = false });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Patient ID", Width = 110 });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Name", HeaderText = "Full Name", Width = 190 });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Type", HeaderText = "Classification", Width = 110 });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "GradeSection", HeaderText = "Grade & Section", Width = 140 });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Gender", HeaderText = "Gender", Width = 80 });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Age", HeaderText = "Age", Width = 65 });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Allergies", HeaderText = "Known Allergies", Width = 140 });
-        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "EmergencyContact", HeaderText = "Emergency Contact", Width = 180 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Patient ID", FillWeight = 90, MinimumWidth = 90 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Name", HeaderText = "Full Name", FillWeight = 160, MinimumWidth = 140 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Type", HeaderText = "Classification", FillWeight = 95, MinimumWidth = 85 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "GradeSection", HeaderText = "Grade & Section", FillWeight = 120, MinimumWidth = 110 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Gender", HeaderText = "Gender", FillWeight = 70, MinimumWidth = 65 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Age", HeaderText = "Age", FillWeight = 55, MinimumWidth = 50 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Allergies", HeaderText = "Known Allergies", FillWeight = 130, MinimumWidth = 110 });
+        gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "EmergencyContact", HeaderText = "Emergency Contact", FillWeight = 160, MinimumWidth = 140 });
     }
 
     public void LoadPatients()

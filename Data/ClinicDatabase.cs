@@ -12,7 +12,7 @@ public class ClinicDatabase
 
     public ClinicDatabase()
     {
-        // XAMPP MySQL default — change Password= if your XAMPP MySQL has one set
+        // XAMPP MySQL default ï¿½ change Password= if your XAMPP MySQL has one set
         _connectionString = "Server=localhost;Port=3306;Database=scms_clinic;User ID=root;Password=;CharSet=utf8mb4;";
     }
 

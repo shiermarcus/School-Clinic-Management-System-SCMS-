@@ -188,15 +188,15 @@ public class VisitsForm : UserControl
     {
         gridVisits.Columns.Clear();
         gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", Visible = false });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Visit ID", Width = 95 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Date", HeaderText = "Date & Timing", Width = 140 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Patient", HeaderText = "Patient Name", Width = 160 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "TypeGrade", HeaderText = "Level / Section", Width = 130 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Complaint", HeaderText = "Chief Complaint", Width = 180 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Vitals", HeaderText = "Vital Signs", Width = 130 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Medicine", HeaderText = "Medicine Given", Width = 150 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Disposition", HeaderText = "Disposition", Width = 140 });
-        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Nurse", HeaderText = "Attending Nurse", Width = 150 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Visit ID", FillWeight = 85, MinimumWidth = 85 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Date", HeaderText = "Date & Timing", FillWeight = 110, MinimumWidth = 100 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Patient", HeaderText = "Patient Name", FillWeight = 140, MinimumWidth = 120 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "TypeGrade", HeaderText = "Level / Section", FillWeight = 110, MinimumWidth = 100 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Complaint", HeaderText = "Chief Complaint", FillWeight = 160, MinimumWidth = 130 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Vitals", HeaderText = "Vital Signs", FillWeight = 110, MinimumWidth = 100 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Medicine", HeaderText = "Medicine Given", FillWeight = 120, MinimumWidth = 110 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Disposition", HeaderText = "Disposition", FillWeight = 130, MinimumWidth = 110 });
+        gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Nurse", HeaderText = "Attending Nurse", FillWeight = 130, MinimumWidth = 110 });
     }
 
     private void GridVisits_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)

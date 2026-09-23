@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -48,6 +48,7 @@ public class MedicineDetailForm : Form
         this.MinimizeBox = false;
         this.BackColor = AppColors.BgMain;
         this.Font = AppColors.BodyFont;
+        AppColors.ApplyAppIcon(this);
 
         // 1. TOP HEADER PANEL
         var pnlHeader = new Panel

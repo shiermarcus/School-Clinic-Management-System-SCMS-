@@ -54,6 +54,7 @@ public class ClinicSlipForm : Form
         this.MinimizeBox = false;
         this.BackColor = Color.FromArgb(241, 245, 249);
         this.Font = AppColors.BodyFont;
+        AppColors.ApplyAppIcon(this);
 
         // 1. TOP MODAL HEADER
         var pnlTop = new Panel

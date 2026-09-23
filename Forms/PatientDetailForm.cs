@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -51,6 +51,7 @@ public class PatientDetailForm : Form
         this.MinimizeBox = false;
         this.BackColor = AppColors.BgMain;
         this.Font = AppColors.BodyFont;
+        AppColors.ApplyAppIcon(this);
 
         // 1. TOP HEADER PANEL
         var pnlHeader = new Panel
@@ -209,7 +210,7 @@ public class PatientDetailForm : Form
         curY += 245;
 
         // SECTION 2: Medical Background Card
-        var card2 = CreateCard(cardW, 180);
+        var card2 = CreateCard(cardW, 255);
         card2.Location = new Point(20, curY);
 
         var lblSec2 = new Label { Text = "🩺  MEDICAL BACKGROUND & ALLERGIES", Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = AppColors.Primary, Location = new Point(18, 14), AutoSize = true, UseMnemonic = false };
@@ -232,11 +233,11 @@ public class PatientDetailForm : Form
         card2.Controls.Add(new Label { Text = "Medical History / Pre-existing Conditions / Maintenance", Location = new Point(18, cy), AutoSize = true, Font = AppColors.BodyBoldFont, ForeColor = AppColors.TextMain, UseMnemonic = false });
         cy += 20;
 
-        txtMedicalNotes = new TextBox { Location = new Point(18, cy), Size = new Size(632, 45), Multiline = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
+        txtMedicalNotes = new TextBox { Location = new Point(18, cy), Size = new Size(632, 120), Multiline = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
         card2.Controls.Add(txtMedicalNotes);
 
         pnlBody.Controls.Add(card2);
-        curY += 195;
+        curY += 270;
 
         // SECTION 3: Emergency Contact Card
         var card3 = CreateCard(cardW, 140);

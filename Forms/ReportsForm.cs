@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -83,8 +83,8 @@ public class ReportsForm : UserControl
         var pnlCards = new FlowLayoutPanel
         {
             Location = new Point(0, 38),
-            Size = new Size(1060, 115),
-            WrapContents = false,
+            Size = new Size(pnlBody.ClientSize.Width > 0 ? pnlBody.ClientSize.Width : 1060, 115),
+            WrapContents = true,
             BackColor = AppColors.BgMain
         };
 
@@ -110,17 +110,17 @@ public class ReportsForm : UserControl
         var pnlExports = new FlowLayoutPanel
         {
             Location = new Point(0, 205),
-            Size = new Size(1060, 260),
-            WrapContents = false,
+            Size = new Size(pnlBody.ClientSize.Width > 0 ? pnlBody.ClientSize.Width : 1060, 260),
+            WrapContents = true,
             BackColor = AppColors.BgMain
         };
 
         // Card 1: Consultations Export
         var cardVisits = new Panel
         {
-            Size = new Size(480, 210),
+            Size = new Size(500, 220),
             BackColor = Color.White,
-            Margin = new Padding(0, 0, 20, 0),
+            Margin = new Padding(0, 0, 20, 20),
             Padding = new Padding(24)
         };
         cardVisits.Paint += (s, e) =>
@@ -132,8 +132,8 @@ public class ReportsForm : UserControl
         };
 
         var lblVisitsTitle = new Label { Text = "📋  Clinic Consultations Log Export", Font = AppColors.SubHeaderFont, ForeColor = AppColors.TextMain, Location = new Point(20, 20), AutoSize = true };
-        var lblVisitsDesc = new Label { Text = "Generates complete log of all patient visits including vitals, chief complaints, dispensed medications, outcomes, and attending nurse signatures.", ForeColor = AppColors.TextMuted, Location = new Point(20, 52), Size = new Size(440, 60), Font = AppColors.BodyFont };
-        btnExportVisits = new Button { Text = "⬇️ Download Consultations CSV", Location = new Point(20, 140), Size = new Size(240, 40) };
+        var lblVisitsDesc = new Label { Text = "Generates complete log of all patient visits including vitals, chief complaints, dispensed medications, outcomes, and attending nurse signatures.", ForeColor = AppColors.TextMuted, Location = new Point(20, 52), Size = new Size(460, 60), Font = AppColors.BodyFont, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+        btnExportVisits = new Button { Text = "⬇️ Download Consultations CSV", Location = new Point(20, 140), Size = new Size(260, 40) };
         AppColors.StylePrimaryButton(btnExportVisits);
         btnExportVisits.Click += BtnExportVisits_Click;
 
@@ -145,8 +145,9 @@ public class ReportsForm : UserControl
         // Card 2: Inventory Export
         var cardInv = new Panel
         {
-            Size = new Size(480, 210),
+            Size = new Size(500, 220),
             BackColor = Color.White,
+            Margin = new Padding(0, 0, 20, 20),
             Padding = new Padding(24)
         };
         cardInv.Paint += (s, e) =>
@@ -158,8 +159,8 @@ public class ReportsForm : UserControl
         };
 
         var lblInvTitle = new Label { Text = "💊  Pharmacy & Supplies Inventory Export", Font = AppColors.SubHeaderFont, ForeColor = AppColors.TextMain, Location = new Point(20, 20), AutoSize = true };
-        var lblInvDesc = new Label { Text = "Generates current stock balances, reorder alert levels, lot/batch numbers, expiration dates, suppliers, and shelf locations for audit and compliance.", ForeColor = AppColors.TextMuted, Location = new Point(20, 52), Size = new Size(440, 60), Font = AppColors.BodyFont };
-        btnExportInventory = new Button { Text = "⬇️ Download Inventory CSV", Location = new Point(20, 140), Size = new Size(240, 40) };
+        var lblInvDesc = new Label { Text = "Generates current stock balances, reorder alert levels, lot/batch numbers, expiration dates, suppliers, and shelf locations for audit and compliance.", ForeColor = AppColors.TextMuted, Location = new Point(20, 52), Size = new Size(460, 60), Font = AppColors.BodyFont, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+        btnExportInventory = new Button { Text = "⬇️ Download Inventory CSV", Location = new Point(20, 140), Size = new Size(260, 40) };
         AppColors.StyleSuccessButton(btnExportInventory);
         btnExportInventory.Click += BtnExportInventory_Click;
 
@@ -169,6 +170,29 @@ public class ReportsForm : UserControl
         pnlExports.Controls.Add(cardInv);
 
         pnlBody.Controls.Add(pnlExports);
+
+        // Responsive relayout
+        void RelayoutReports()
+        {
+            int availWidth = Math.Max(pnlBody.ClientSize.Width - 10, 800);
+            pnlCards.Width = availWidth;
+            pnlExports.Width = availWidth;
+
+            int cardGap = 16;
+            int statCardWidth = Math.Max((availWidth - (cardGap * 3)) / 4, 230);
+            foreach (Control c in pnlCards.Controls)
+            {
+                c.Width = statCardWidth;
+            }
+
+            int exportCardWidth = availWidth >= 900 ? (availWidth - 24) / 2 : availWidth;
+            cardVisits.Width = exportCardWidth;
+            cardInv.Width = exportCardWidth;
+        }
+
+        pnlBody.Resize += (s, e) => RelayoutReports();
+        this.Resize += (s, e) => RelayoutReports();
+        this.Load += (s, e) => RelayoutReports();
 
         // CRITICAL DOCKING SEQUENCE
         this.Controls.Add(pnlBody);

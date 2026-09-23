@@ -42,9 +42,32 @@ public class Medicine
     {
         get
         {
+            if (IsExpired) return "Expired";
+            if (IsExpiringSoon) return "Expiring";
             if (CurrentStock <= 0) return "Out of Stock";
             if (CurrentStock <= ReorderLevel) return "Low Stock";
             return "In Stock";
+        }
+    }
+
+    public int? DaysUntilExpiry
+    {
+        get
+        {
+            if (DateTime.TryParse(ExpiryDate, out var exp))
+            {
+                return (int)(exp.Date - DateTime.Today).TotalDays;
+            }
+            return null;
+        }
+    }
+
+    public bool IsExpiringSoon
+    {
+        get
+        {
+            var days = DaysUntilExpiry;
+            return days.HasValue && days.Value >= 0 && days.Value <= 14;
         }
     }
 

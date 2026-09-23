@@ -36,6 +36,9 @@ public class LoginForm : Form
         this.BackColor = AppColors.BgMain;
         this.Font = AppColors.BodyFont;
 
+        // Set window icon (title bar top-left corner)
+        AppColors.ApplyAppIcon(this);
+
         // Card Container
         var card = new Panel
         {
