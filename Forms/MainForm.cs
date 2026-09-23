@@ -131,7 +131,7 @@ public class MainForm : Form
         {
             Dock = DockStyle.Top,
             Height = 75,
-            BackColor = Color.FromArgb(20, 29, 50),
+            BackColor = AppColors.SidebarHover,
             Padding = new Padding(15, 12, 15, 12),
             Margin = new Padding(12, 10, 12, 10)
         };

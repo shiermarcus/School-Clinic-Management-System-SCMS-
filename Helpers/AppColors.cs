@@ -7,45 +7,50 @@ namespace SCMS_WinForms.Helpers;
 
 public static class AppColors
 {
-    // Primary Palette - Medical Teal
-    public static readonly Color Primary = Color.FromArgb(13, 148, 136);          // #0d9488
-    public static readonly Color PrimaryDark = Color.FromArgb(15, 118, 110);      // #0f766e
-    public static readonly Color PrimaryLight = Color.FromArgb(240, 253, 250);    // #f0fdfa
-    public static readonly Color PrimaryBorder = Color.FromArgb(153, 246, 228);   // #99f6e4
+    // Primary Palette - City College of Tagaytay Crimson Maroon & Gold
+    public static readonly Color Primary = Color.FromArgb(136, 14, 30);          // #880e1e - Deep Maroon
+    public static readonly Color PrimaryDark = Color.FromArgb(105, 10, 22);      // #690a16 - Dark Maroon
+    public static readonly Color PrimaryLight = Color.FromArgb(254, 242, 242);    // #fef2f2 - Soft Rose/Maroon Tint
+    public static readonly Color PrimaryBorder = Color.FromArgb(254, 202, 202);   // #fecaca - Soft Maroon Border
 
-    // Sidebar Palette - Deep Slate
-    public static readonly Color SidebarBg = Color.FromArgb(15, 23, 42);          // #0f172a
-    public static readonly Color SidebarHover = Color.FromArgb(30, 41, 59);       // #1e293b
-    public static readonly Color SidebarActive = Color.FromArgb(30, 41, 59);      // #1e293b
-    public static readonly Color SidebarBorder = Color.FromArgb(51, 65, 85);      // #334155
-    public static readonly Color SidebarText = Color.FromArgb(226, 232, 240);     // #e2e8f0
-    public static readonly Color SidebarTextMuted = Color.FromArgb(148, 163, 184);// #94a3b8
+    // Gold Accent Palette (from Logo Ribbon & Laurel)
+    public static readonly Color Gold = Color.FromArgb(217, 140, 0);             // #d98c00 - Warm Gold Accent
+    public static readonly Color GoldDark = Color.FromArgb(180, 115, 0);         // #b47300 - Deep Gold
+    public static readonly Color GoldLight = Color.FromArgb(254, 249, 195);       // #fef9c3 - Soft Gold Tint
+
+    // Sidebar Palette - Elegant Maroon Navy / Deep Burgundy Charcoal
+    public static readonly Color SidebarBg = Color.FromArgb(36, 12, 18);          // #240c12 - Deep Burgundy Black
+    public static readonly Color SidebarHover = Color.FromArgb(58, 20, 30);       // #3a141e - Subtle Wine Hover
+    public static readonly Color SidebarActive = Color.FromArgb(74, 24, 38);      // #4a1826 - Selected Nav Wine
+    public static readonly Color SidebarBorder = Color.FromArgb(88, 30, 46);      // #581e2e - Wine Border
+    public static readonly Color SidebarText = Color.FromArgb(248, 240, 242);     // #f8f0f2 - Off-white
+    public static readonly Color SidebarTextMuted = Color.FromArgb(200, 170, 178);// #c8aab2 - Muted Rose Grey
 
     // Canvas & Cards
-    public static readonly Color BgMain = Color.FromArgb(248, 250, 252);          // #f8fafc
+    public static readonly Color BgMain = Color.FromArgb(250, 248, 249);          // #faf8f9 - Crisp subtle warm tinted canvas
     public static readonly Color Surface = Color.White;
-    public static readonly Color CardBorder = Color.FromArgb(226, 232, 240);      // #e2e8f0
-    public static readonly Color CardHeaderBg = Color.FromArgb(248, 250, 252);
+    public static readonly Color CardBorder = Color.FromArgb(232, 225, 228);      // #e8e1e4
+    public static readonly Color CardHeaderBg = Color.FromArgb(250, 248, 249);
 
     // Typography
-    public static readonly Color TextMain = Color.FromArgb(15, 23, 42);           // #0f172a
-    public static readonly Color TextMuted = Color.FromArgb(100, 116, 139);       // #64748b
-    public static readonly Color TextLight = Color.FromArgb(148, 163, 184);       // #94a3b8
+    public static readonly Color TextMain = Color.FromArgb(26, 10, 15);           // #1a0a0f - Deep Charcoal Maroon
+    public static readonly Color TextMuted = Color.FromArgb(112, 90, 98);         // #705a62 - Muted Neutral
+    public static readonly Color TextLight = Color.FromArgb(160, 140, 148);       // #a08c94
 
     // Accents
     public static readonly Color Success = Color.FromArgb(16, 185, 129);          // #10b981
     public static readonly Color SuccessLight = Color.FromArgb(209, 250, 229);    // #d1fae5
     public static readonly Color SuccessText = Color.FromArgb(6, 95, 70);
 
-    public static readonly Color Warning = Color.FromArgb(245, 158, 11);          // #f59e0b
+    public static readonly Color Warning = Color.FromArgb(217, 119, 6);           // #d97706
     public static readonly Color WarningLight = Color.FromArgb(254, 243, 199);    // #fef3c7
     public static readonly Color WarningText = Color.FromArgb(146, 64, 14);
 
-    public static readonly Color Danger = Color.FromArgb(239, 68, 68);            // #ef4444
+    public static readonly Color Danger = Color.FromArgb(220, 38, 38);            // #dc2626
     public static readonly Color DangerLight = Color.FromArgb(254, 226, 226);     // #fee2e2
     public static readonly Color DangerText = Color.FromArgb(153, 27, 27);
 
-    public static readonly Color Info = Color.FromArgb(59, 130, 246);             // #3b82f6
+    public static readonly Color Info = Color.FromArgb(37, 99, 235);              // #2563eb
     public static readonly Color InfoLight = Color.FromArgb(219, 234, 254);
     public static readonly Color InfoText = Color.FromArgb(30, 64, 175);
 
@@ -126,14 +131,14 @@ public static class AppColors
         grid.DefaultCellStyle.BackColor = Color.White;
         grid.DefaultCellStyle.ForeColor = TextMain;
         grid.DefaultCellStyle.Font = new Font("Segoe UI", 9.25f);
-        grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(240, 253, 250);
-        grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(13, 148, 136);
+        grid.DefaultCellStyle.SelectionBackColor = PrimaryLight;
+        grid.DefaultCellStyle.SelectionForeColor = Primary;
         grid.DefaultCellStyle.Padding = new Padding(8, 6, 8, 6);
 
-        grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(253, 250, 251);
         grid.AlternatingRowsDefaultCellStyle.ForeColor = TextMain;
-        grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(240, 253, 250);
-        grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.FromArgb(13, 148, 136);
+        grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = PrimaryLight;
+        grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Primary;
 
         grid.RowTemplate.Height = 40;
         grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
