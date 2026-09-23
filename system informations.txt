@@ -15,15 +15,15 @@ NEED TO FIX
 BUGS TO FIX
     None for now.
 
-FIXED BUGS
+BUGS FIXED AND UPDATES
     (9/24/26) - Fixed an issue where the status would not update when the expiration date was modified.
     (9/24/26) - Added a dashboard expiration alert (triggers 14 days before expiration).
     (9/24/26) - Fixed the design layout size (now displays in full screen).
     (9/24/26) - Fixed the UI responsiveness bug.
     (9/24/26) - Fixed the Application icon (now displays in the title bar top-left corner, taskbar, Alt + Tab,
                 other forms and the executable file icon).
-    (9/25/26) - Changed the name of the run_winforms.bat file into School Clinic Management System.bat.
-
-
-UPDATES
+    (9/24/26) - Changed the name of the run_winforms.bat file into School Clinic Management System.bat.
     (9/24/26) - The GridView now indicates when a medicine is about to expire.
+    (9/24/26) - Canlendar Year automatically update based on the Age.
+    (9/24/26) - Updated dashboard stock list to show expired medicines first, then low stock, then expiring soon.
+    (9/24/26) - Fixed design layout of the New Visit Form.

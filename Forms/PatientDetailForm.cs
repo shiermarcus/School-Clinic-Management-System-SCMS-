@@ -29,6 +29,7 @@ public class PatientDetailForm : Form
     private TextBox txtMedicalNotes = null!;
     private Button btnSave = null!;
     private Button btnCancel = null!;
+    private bool _isUpdatingDate;
 
     public Patient? SavedPatient { get; private set; }
 
@@ -201,6 +202,29 @@ public class PatientDetailForm : Form
         numAge = new NumericUpDown { Location = new Point(345, cy), Size = new Size(120, 28), Minimum = 1, Maximum = 120, Value = 15, Font = new Font("Segoe UI", 9.5f) };
         dtpDob = new DateTimePicker { Location = new Point(480, cy), Size = new Size(170, 28), Format = DateTimePickerFormat.Short, Font = new Font("Segoe UI", 9.5f) };
 
+        numAge.ValueChanged += (s, e) =>
+        {
+            if (_isUpdatingDate) return;
+            try
+            {
+                _isUpdatingDate = true;
+                int targetYear = DateTime.Today.Year - (int)numAge.Value;
+                int currentMonth = dtpDob.Value.Month;
+                int currentDay = dtpDob.Value.Day;
+                int maxDaysInMonth = DateTime.DaysInMonth(targetYear, currentMonth);
+                int validDay = Math.Min(currentDay, maxDaysInMonth);
+                dtpDob.Value = new DateTime(targetYear, currentMonth, validDay);
+            }
+            catch
+            {
+                // Ignore any out-of-range date values
+            }
+            finally
+            {
+                _isUpdatingDate = false;
+            }
+        };
+
         card1.Controls.Add(txtSection);
         card1.Controls.Add(cmbGender);
         card1.Controls.Add(numAge);
@@ -292,21 +316,29 @@ public class PatientDetailForm : Form
     {
         if (_existingPatient != null)
         {
-            txtFullName.Text = _existingPatient.FullName;
-            txtPatientCode.Text = _existingPatient.PatientCode;
-            cmbPatientType.SelectedItem = _existingPatient.PatientType;
-            cmbGradeLevel.Text = _existingPatient.GradeLevel;
-            txtSection.Text = _existingPatient.Section;
-            cmbGender.SelectedItem = _existingPatient.Gender;
-            numAge.Value = Math.Max(numAge.Minimum, Math.Min(numAge.Maximum, _existingPatient.Age));
-            if (DateTime.TryParse(_existingPatient.DateOfBirth, out var dob))
-                dtpDob.Value = dob;
-            cmbBloodType.SelectedItem = _existingPatient.BloodType;
-            txtAllergies.Text = _existingPatient.KnownAllergies;
-            txtMedicalNotes.Text = _existingPatient.MedicalNotes;
-            txtContactName.Text = _existingPatient.EmergencyContactName;
-            txtContactPhone.Text = _existingPatient.EmergencyContactPhone;
-            txtContactRelation.Text = _existingPatient.EmergencyContactRelation;
+            _isUpdatingDate = true;
+            try
+            {
+                txtFullName.Text = _existingPatient.FullName;
+                txtPatientCode.Text = _existingPatient.PatientCode;
+                cmbPatientType.SelectedItem = _existingPatient.PatientType;
+                cmbGradeLevel.Text = _existingPatient.GradeLevel;
+                txtSection.Text = _existingPatient.Section;
+                cmbGender.SelectedItem = _existingPatient.Gender;
+                numAge.Value = Math.Max(numAge.Minimum, Math.Min(numAge.Maximum, _existingPatient.Age));
+                if (DateTime.TryParse(_existingPatient.DateOfBirth, out var dob))
+                    dtpDob.Value = dob;
+                cmbBloodType.SelectedItem = _existingPatient.BloodType;
+                txtAllergies.Text = _existingPatient.KnownAllergies;
+                txtMedicalNotes.Text = _existingPatient.MedicalNotes;
+                txtContactName.Text = _existingPatient.EmergencyContactName;
+                txtContactPhone.Text = _existingPatient.EmergencyContactPhone;
+                txtContactRelation.Text = _existingPatient.EmergencyContactRelation;
+            }
+            finally
+            {
+                _isUpdatingDate = false;
+            }
         }
     }
 

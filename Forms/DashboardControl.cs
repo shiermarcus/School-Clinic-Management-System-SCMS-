@@ -349,7 +349,11 @@ public class DashboardControl : UserControl
                 string stockDisplay = $"{m.CurrentStock} {m.Unit}";
                 string reorderDisplay = $"{m.ReorderLevel} {m.Unit}";
 
-                if (m.IsExpiringSoon)
+                if (m.IsExpired)
+                {
+                    reorderDisplay += " (Expired)";
+                }
+                else if (m.IsExpiringSoon)
                 {
                     int daysLeft = m.DaysUntilExpiry ?? 0;
                     string expiryAlert = daysLeft == 0 ? "Expiring today!" : $"Expires in {daysLeft}d";

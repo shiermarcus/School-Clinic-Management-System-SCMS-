@@ -211,7 +211,7 @@ public class NewVisitForm : Form
         curY += 130;
 
         // SECTION 3: Clinical Findings & Interventions
-        var card3 = CreateCard(cardW, 230);
+        var card3 = CreateCard(cardW, 310);
         card3.Location = new Point(20, curY);
 
         var lblSec3 = new Label { Text = "📋  CLINICAL ASSESSMENT & NURSING INTERVENTIONS", Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = AppColors.Primary, Location = new Point(18, 14), AutoSize = true, UseMnemonic = false };
@@ -226,17 +226,17 @@ public class NewVisitForm : Form
 
         card3.Controls.Add(new Label { Text = "Physical Assessment / Findings", Location = new Point(18, cy), AutoSize = true, Font = AppColors.BodyBoldFont, ForeColor = AppColors.TextMain, UseMnemonic = false });
         cy += 20;
-        txtPhysicalAssessment = new TextBox { Location = new Point(18, cy), Size = new Size(648, 42), Multiline = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
+        txtPhysicalAssessment = new TextBox { Location = new Point(18, cy), Size = new Size(648, 80), Multiline = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
         card3.Controls.Add(txtPhysicalAssessment);
-        cy += 50;
+        cy += 88;
 
         card3.Controls.Add(new Label { Text = "Treatment / Intervention Given", Location = new Point(18, cy), AutoSize = true, Font = AppColors.BodyBoldFont, ForeColor = AppColors.TextMain, UseMnemonic = false });
         cy += 20;
-        txtTreatment = new TextBox { Location = new Point(18, cy), Size = new Size(648, 42), Multiline = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
+        txtTreatment = new TextBox { Location = new Point(18, cy), Size = new Size(648, 80), Multiline = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
         card3.Controls.Add(txtTreatment);
 
         pnlBody.Controls.Add(card3);
-        curY += 245;
+        curY += 325;
 
         // SECTION 4: Medicine Dispensing
         var card4 = CreateCard(cardW, 115);
