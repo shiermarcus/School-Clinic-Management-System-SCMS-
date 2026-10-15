@@ -193,6 +193,10 @@ public class PatientsForm : UserControl
         gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Age", HeaderText = "Age", FillWeight = 55, MinimumWidth = 50 });
         gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "Allergies", HeaderText = "Known Allergies", FillWeight = 130, MinimumWidth = 110 });
         gridPatients.Columns.Add(new DataGridViewTextBoxColumn { Name = "EmergencyContact", HeaderText = "Emergency Contact", FillWeight = 160, MinimumWidth = 140 });
+
+        gridPatients.AllowUserToResizeRows = false;
+        gridPatients.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        gridPatients.RowTemplate.Height = 50;
     }
 
     public void LoadPatients()

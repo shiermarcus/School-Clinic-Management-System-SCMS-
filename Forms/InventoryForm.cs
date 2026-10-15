@@ -217,6 +217,10 @@ public class InventoryForm : UserControl
         gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Expiry", HeaderText = "Expiration", FillWeight = 95, MinimumWidth = 85 });
         gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Location", HeaderText = "Storage Location", FillWeight = 105, MinimumWidth = 90 });
         gridMedicines.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "Inventory Status", FillWeight = 110, MinimumWidth = 100 });
+
+        gridMedicines.AllowUserToResizeRows = false;
+        gridMedicines.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        gridMedicines.RowTemplate.Height = 50;
     }
 
     // Custom badge painting for status column

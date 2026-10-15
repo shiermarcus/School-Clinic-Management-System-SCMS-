@@ -320,10 +320,18 @@ public class DashboardControl : UserControl
         gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Disposition", HeaderText = "Disposition", FillWeight = 130, MinimumWidth = 110 });
         gridRecentVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Time", HeaderText = "Time", FillWeight = 85, MinimumWidth = 75 });
 
+        gridRecentVisits.AllowUserToResizeRows = false;
+        gridRecentVisits.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        gridRecentVisits.RowTemplate.Height = 50;
+
         gridLowStock.Columns.Clear();
         gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Brand", HeaderText = "Medicine Item", FillWeight = 180, MinimumWidth = 130 });
         gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Stock", HeaderText = "Stock", FillWeight = 90, MinimumWidth = 70 });
         gridLowStock.Columns.Add(new DataGridViewTextBoxColumn { Name = "Reorder", HeaderText = "Reorder Level", FillWeight = 100, MinimumWidth = 80 });
+
+        gridLowStock.AllowUserToResizeRows = false;
+        gridLowStock.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        gridLowStock.RowTemplate.Height = 50;
     }
 
     public void LoadDashboard()

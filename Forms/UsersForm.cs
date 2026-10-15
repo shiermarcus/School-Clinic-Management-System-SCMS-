@@ -181,6 +181,9 @@ public class UsersForm : UserControl
 
     private void SetupGridColumns()
     {
+        gridUsers.AllowUserToResizeRows = false;
+        gridUsers.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        gridUsers.RowTemplate.Height = 50;
         gridUsers.Columns.Clear();
 
         gridUsers.Columns.Add(new DataGridViewTextBoxColumn
@@ -362,6 +365,8 @@ public class UsersForm : UserControl
         int userId = Convert.ToInt32(gridUsers.CurrentRow.Cells["ColId"].Value);
         string username = gridUsers.CurrentRow.Cells["ColUsername"].Value?.ToString() ?? "";
         string fullName = gridUsers.CurrentRow.Cells["ColFullName"].Value?.ToString() ?? "";
+
+
 
         if (username.Equals("admin", StringComparison.OrdinalIgnoreCase))
         {

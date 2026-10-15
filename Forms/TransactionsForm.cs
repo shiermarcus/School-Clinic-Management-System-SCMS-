@@ -155,6 +155,10 @@ public class TransactionsForm : UserControl
         gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Ref", HeaderText = "Reference / Visit Code", FillWeight = 120, MinimumWidth = 100 });
         gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Staff", HeaderText = "Authorized Nurse", FillWeight = 120, MinimumWidth = 100 });
         gridTrans.Columns.Add(new DataGridViewTextBoxColumn { Name = "Notes", HeaderText = "Notes / Batch Details", FillWeight = 150, MinimumWidth = 120 });
+
+        gridTrans.AllowUserToResizeRows = false;
+        gridTrans.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        gridTrans.RowTemplate.Height = 50;
     }
 
     public void LoadMedicinesAndTransactions()

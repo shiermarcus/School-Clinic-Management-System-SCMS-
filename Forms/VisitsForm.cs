@@ -197,6 +197,10 @@ public class VisitsForm : UserControl
         gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Medicine", HeaderText = "Medicine Given", FillWeight = 120, MinimumWidth = 110 });
         gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Disposition", HeaderText = "Disposition", FillWeight = 130, MinimumWidth = 110 });
         gridVisits.Columns.Add(new DataGridViewTextBoxColumn { Name = "Nurse", HeaderText = "Attending Nurse", FillWeight = 130, MinimumWidth = 110 });
+
+        gridVisits.AllowUserToResizeRows = false;
+        gridVisits.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        gridVisits.RowTemplate.Height = 50;
     }
 
     private void GridVisits_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
