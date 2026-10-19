@@ -9,24 +9,26 @@ using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms.Forms;
 
-public class ClinicSlipForm : Form
+public partial class ClinicSlipForm : Form
 {
     private readonly ClinicVisit _visit;
     private readonly ClinicService? _service;
     private readonly string _nurseName;
     private PrintDocument printDoc = null!;
 
-    private Panel pnlSlipCard = null!;
     private CheckBox chkCleared = null!;
     private CheckBox chkRest = null!;
     private CheckBox chkHome = null!;
+
+    public ClinicSlipForm() : this(new ClinicVisit(), null, null)
+    {
+    }
 
     public ClinicSlipForm(ClinicVisit visit, ClinicService? service = null, UserAccount? currentUser = null)
     {
         _visit = visit;
         _service = service;
 
-        // Use the currently logged-in user's name across the application session
         var activeUser = currentUser ?? ClinicSession.CurrentUser;
         if (activeUser != null && !string.IsNullOrWhiteSpace(activeUser.FullName))
         {
@@ -42,154 +44,54 @@ public class ClinicSlipForm : Form
         }
 
         InitializeComponent();
+        ConfigureRuntimeElements();
     }
 
-    private void InitializeComponent()
+    private void ConfigureRuntimeElements()
     {
-        this.Text = "Official Clinic Visit Slip & Excuse Pass";
-        this.Size = new Size(820, 750);
-        this.StartPosition = FormStartPosition.CenterParent;
-        this.FormBorderStyle = FormBorderStyle.FixedDialog;
-        this.MaximizeBox = false;
-        this.MinimizeBox = false;
-        this.BackColor = Color.FromArgb(241, 245, 249);
-        this.Font = AppColors.BodyFont;
         AppColors.ApplyAppIcon(this);
 
-        // 1. TOP MODAL HEADER
-        var pnlTop = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 60,
-            BackColor = Color.White,
-            Padding = new Padding(24, 12, 24, 12)
-        };
-        pnlTop.Paint += (s, e) =>
-        {
-            using var pen = new Pen(AppColors.CardBorder, 1);
-            e.Graphics.DrawLine(pen, 0, pnlTop.Height - 1, pnlTop.Width, pnlTop.Height - 1);
-        };
-
-        var lblHeaderTitle = new Label
-        {
-            Text = "Official Clinic Visit Slip & Excuse Pass",
-            Font = new Font("Segoe UI", 13f, FontStyle.Bold),
-            ForeColor = AppColors.TextMain,
-            Location = new Point(20, 16),
-            AutoSize = true,
-            UseMnemonic = false
-        };
-
-        var btnTopPrint = new Button
-        {
-            Text = "🖨️  Print Slip",
-            Size = new Size(135, 36),
-            Location = new Point(pnlTop.Width - 160, 12),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            UseMnemonic = false
-        };
-        AppColors.StylePrimaryButton(btnTopPrint);
-        btnTopPrint.Click += (s, e) => PrintSlip();
-
-
-        pnlTop.Controls.Add(lblHeaderTitle);
-        pnlTop.Controls.Add(btnTopPrint);
-
-        // 2. BOTTOM FOOTER BAR
-        var pnlFooter = new Panel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 65,
-            BackColor = Color.White,
-            Padding = new Padding(24, 12, 24, 12)
-        };
-        pnlFooter.Paint += (s, e) =>
-        {
-            using var pen = new Pen(AppColors.CardBorder, 1);
-            e.Graphics.DrawLine(pen, 0, 0, pnlFooter.Width, 0);
-        };
-
-        var btnClose = new Button
-        {
-            Text = "Close",
-            Size = new Size(100, 38),
-            Location = new Point(pnlFooter.Width - 325, 13),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            UseMnemonic = false
-        };
-        AppColors.StyleSecondaryButton(btnClose);
-        btnClose.Click += (s, e) => this.Close();
-
-        var btnPrintBottom = new Button
-        {
-            Text = "🖨️  Print Official Slip",
-            Size = new Size(195, 38),
-            Location = new Point(pnlFooter.Width - 215, 13),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            UseMnemonic = false
-        };
-        AppColors.StylePrimaryButton(btnPrintBottom);
-        btnPrintBottom.Click += (s, e) => PrintSlip();
-
-        pnlFooter.Controls.Add(btnClose);
-        pnlFooter.Controls.Add(btnPrintBottom);
-
-        // 3. MAIN SCROLLABLE CONTAINER
-        var pnlScroll = new Panel
-        {
-            Dock = DockStyle.Fill,
-            AutoScroll = true,
-            BackColor = Color.FromArgb(241, 245, 249),
-            Padding = new Padding(20)
-        };
-
-        // 4. SLIP DOCUMENT CARD
-        int cardW = 720;
-        int cardH = 550;
-
-        pnlSlipCard = new Panel
-        {
-            Size = new Size(cardW, cardH),
-            Location = new Point(40, 20),
-            BackColor = Color.White
-        };
-        pnlSlipCard.Paint += (s, e) =>
-        {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var pen = new Pen(Color.FromArgb(15, 23, 42), 2);
-            e.Graphics.DrawRectangle(pen, 1, 1, pnlSlipCard.Width - 3, pnlSlipCard.Height - 3);
-        };
-
         BuildSlipCardContent(pnlSlipCard);
-        pnlScroll.Controls.Add(pnlSlipCard);
 
-        // Auto-center card horizontally on resize
         pnlScroll.Resize += (s, e) =>
         {
             pnlSlipCard.Left = Math.Max(20, (pnlScroll.ClientSize.Width - pnlSlipCard.Width) / 2);
         };
-        pnlSlipCard.Left = Math.Max(20, (820 - cardW) / 2);
+        pnlSlipCard.Left = Math.Max(20, (this.ClientSize.Width - pnlSlipCard.Width) / 2);
 
-        // CRITICAL DOCKING SEQUENCE
-        this.Controls.Add(pnlScroll);
-        this.Controls.Add(pnlFooter);
-        this.Controls.Add(pnlTop);
-
-        pnlTop.SendToBack();
-        pnlFooter.SendToBack();
-        pnlScroll.BringToFront();
-
-        // Print Document initialization
         printDoc = new PrintDocument();
         printDoc.DocumentName = $"Clinic_Pass_{_visit.VisitCode}";
         printDoc.PrintPage += PrintDoc_PrintPage;
+    }
+
+    private void BtnClose_Click(object? sender, EventArgs e)
+    {
+        this.Close();
+    }
+
+    private void PnlTop_Paint(object? sender, PaintEventArgs e)
+    {
+        using var pen = new Pen(AppColors.CardBorder, 1);
+        e.Graphics.DrawLine(pen, 0, pnlTop.Height - 1, pnlTop.Width, pnlTop.Height - 1);
+    }
+
+    private void PnlFooter_Paint(object? sender, PaintEventArgs e)
+    {
+        using var pen = new Pen(AppColors.CardBorder, 1);
+        e.Graphics.DrawLine(pen, 0, 0, pnlFooter.Width, 0);
+    }
+
+    private void PnlSlipCard_Paint(object? sender, PaintEventArgs e)
+    {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        using var pen = new Pen(Color.FromArgb(15, 23, 42), 2);
+        e.Graphics.DrawRectangle(pen, 1, 1, pnlSlipCard.Width - 3, pnlSlipCard.Height - 3);
     }
 
     private void BuildSlipCardContent(Panel card)
     {
         int y = 20;
 
-        // Institution Title
         var lblSchool = new Label
         {
             Text = "CITY COLLEGE OF TAGAYTAY CLINIC",
@@ -216,7 +118,6 @@ public class ClinicSlipForm : Form
         card.Controls.Add(lblSub);
         y += 24;
 
-        // Dark Badge Banner
         var pnlBadge = new Panel
         {
             Size = new Size(340, 28),
@@ -236,12 +137,10 @@ public class ClinicSlipForm : Form
         card.Controls.Add(pnlBadge);
         y += 38;
 
-        // Divider
         var pnlDiv = new Panel { Size = new Size(640, 2), Location = new Point(40, y), BackColor = Color.FromArgb(20, 20, 20) };
         card.Controls.Add(pnlDiv);
         y += 10;
 
-        // 2-Column Info Grid
         int leftColX = 45;
         int rightColX = 380;
         int rowH = 26;
@@ -249,20 +148,16 @@ public class ClinicSlipForm : Form
         string passDateStr = _visit.VisitDate.ToString("dddd, MMMM dd, yyyy");
         string tOutStr = string.IsNullOrWhiteSpace(_visit.TimeOut) ? "Ongoing in Clinic" : _visit.TimeOut;
 
-        // Row 1: Pass Code & Date
         AddGridRow(card, leftColX, rightColX, y, "Pass Code:", _visit.VisitCode, "Date:", passDateStr);
         y += rowH;
 
-        // Row 2: Patient Name & ID Number
         AddGridRow(card, leftColX, rightColX, y, "Patient Name:", _visit.PatientName, "ID Number:", _visit.PatientCode);
         y += rowH;
 
-        // Row 3: Grade / Dept & Time In / Out
         string gradeDept = $"{_visit.PatientType} - {_visit.GradeAndSection}".Trim(' ', '-');
         AddGridRow(card, leftColX, rightColX, y, "Grade / Dept:", gradeDept, "Time In:", $"{_visit.TimeIn}  |  Time Out: {tOutStr}");
         y += rowH + 6;
 
-        // BOX 1: Clinical Assessment & Chief Complaint
         var box1 = new Panel
         {
             Location = new Point(40, y),
@@ -284,7 +179,6 @@ public class ClinicSlipForm : Form
         card.Controls.Add(box1);
         y += 76;
 
-        // BOX 2: Treatment & Nursing Interventions Administered
         var box2 = new Panel
         {
             Location = new Point(40, y),
@@ -307,7 +201,6 @@ public class ClinicSlipForm : Form
         card.Controls.Add(box2);
         y += 82;
 
-        // DISPOSITION CHECKBOXES (INTERACTIVE & SELECTABLE)
         bool isCleared = _visit.Disposition.Contains("Returned to Class");
         bool isBedRest = _visit.Disposition.Contains("Resting") || _visit.Disposition.Contains("Bed Rest");
         bool isSentHome = _visit.Disposition.Contains("Sent Home") || _visit.Disposition.Contains("Hospital");
@@ -356,7 +249,6 @@ public class ClinicSlipForm : Form
         card.Controls.Add(chkHome);
         y += 50;
 
-        // SIGNATURES
         int sigY = y;
         var lblSig1Name = new Label
         {
@@ -445,7 +337,7 @@ public class ClinicSlipForm : Form
         parent.Controls.Add(dotLine);
     }
 
-    private void PrintSlip()
+    private void BtnPrint_Click(object? sender, EventArgs e)
     {
         using var dlg = new PrintDialog();
         dlg.Document = printDoc;
@@ -475,11 +367,9 @@ public class ClinicSlipForm : Form
         int docW = e.MarginBounds.Width > 0 ? e.MarginBounds.Width : 700;
         int curY = marginY;
 
-        // Border card
         using var borderPen = new Pen(Color.FromArgb(15, 23, 42), 2);
         g.DrawRectangle(borderPen, marginX, marginY, docW, 680);
 
-        // School Title
         using var titleFont = new Font("Arial", 15f, FontStyle.Bold);
         using var centerFormat = new StringFormat { Alignment = StringAlignment.Center };
         curY += 24;
@@ -490,7 +380,6 @@ public class ClinicSlipForm : Form
         g.DrawString("College Health Services Center • Tagaytay City, Cavite", subFont, Brushes.DimGray, new RectangleF(marginX, curY, docW, 18), centerFormat);
         curY += 24;
 
-        // Dark Badge
         int badgeW = 340;
         int badgeH = 26;
         int badgeX = marginX + (docW - badgeW) / 2;
@@ -498,93 +387,5 @@ public class ClinicSlipForm : Form
         g.FillRectangle(badgeBrush, badgeX, curY, badgeW, badgeH);
         using var badgeFont = new Font("Arial", 9f, FontStyle.Bold);
         g.DrawString("OFFICIAL CLINIC PASS / EXCUSE SLIP", badgeFont, Brushes.White, new RectangleF(badgeX, curY + 3, badgeW, badgeH), centerFormat);
-        curY += 38;
-
-        // Divider
-        using var linePen = new Pen(Color.Black, 1.5f);
-        g.DrawLine(linePen, marginX + 30, curY, marginX + docW - 30, curY);
-        curY += 14;
-
-        // Info Grid
-        using var boldFont = new Font("Arial", 9.5f, FontStyle.Bold);
-        using var regularFont = new Font("Arial", 9.5f, FontStyle.Regular);
-
-        int col1X = marginX + 35;
-        int col2X = marginX + (docW / 2) + 15;
-        int rowH = 28;
-
-        g.DrawString("Pass Code:", boldFont, Brushes.Black, col1X, curY);
-        g.DrawString(_visit.VisitCode, regularFont, Brushes.Black, col1X + 90, curY);
-        g.DrawString("Date:", boldFont, Brushes.Black, col2X, curY);
-        g.DrawString(_visit.VisitDate.ToString("dddd, MMMM dd, yyyy"), regularFont, Brushes.Black, col2X + 80, curY);
-        curY += rowH;
-
-        g.DrawString("Patient Name:", boldFont, Brushes.Black, col1X, curY);
-        g.DrawString(_visit.PatientName, regularFont, Brushes.Black, col1X + 95, curY);
-        g.DrawString("ID Number:", boldFont, Brushes.Black, col2X, curY);
-        g.DrawString(_visit.PatientCode, regularFont, Brushes.Black, col2X + 80, curY);
-        curY += rowH;
-
-        string gradeDept = $"{_visit.PatientType} - {_visit.GradeAndSection}".Trim(' ', '-');
-        string tOutStr = string.IsNullOrWhiteSpace(_visit.TimeOut) ? "In Clinic" : _visit.TimeOut;
-        g.DrawString("Grade / Dept:", boldFont, Brushes.Black, col1X, curY);
-        g.DrawString(gradeDept, regularFont, Brushes.Black, col1X + 90, curY);
-        g.DrawString("Time In:", boldFont, Brushes.Black, col2X, curY);
-        g.DrawString($"{_visit.TimeIn}  |  Time Out: {tOutStr}", regularFont, Brushes.Black, col2X + 70, curY);
-        curY += rowH + 8;
-
-        // Box 1
-        int boxW = docW - 60;
-        using var boxPen = new Pen(Color.FromArgb(200, 200, 200), 1);
-        g.DrawRectangle(boxPen, marginX + 30, curY, boxW, 72);
-        using var boxTitleFont = new Font("Arial", 8f, FontStyle.Bold);
-        g.DrawString("CLINICAL ASSESSMENT & CHIEF COMPLAINT", boxTitleFont, Brushes.Gray, marginX + 42, curY + 6);
-        g.DrawString($"Chief Complaint: {_visit.ChiefComplaint}", boldFont, Brushes.Black, marginX + 42, curY + 24);
-        string assess = string.IsNullOrWhiteSpace(_visit.PhysicalAssessment) ? "Patient evaluated by attending nurse." : _visit.PhysicalAssessment;
-        g.DrawString($"Assessment / Findings: {assess}", regularFont, Brushes.DarkSlateGray, marginX + 42, curY + 44);
-        curY += 84;
-
-        // Box 2
-        g.DrawRectangle(boxPen, marginX + 30, curY, boxW, 72);
-        g.DrawString("TREATMENT & NURSING INTERVENTIONS ADMINISTERED", boxTitleFont, Brushes.Gray, marginX + 42, curY + 6);
-        string treat = string.IsNullOrWhiteSpace(_visit.TreatmentGiven) ? "Rest and first aid evaluation administered." : _visit.TreatmentGiven;
-        g.DrawString($"Action Taken: {treat}", boldFont, Brushes.Black, marginX + 42, curY + 24);
-        string med = string.IsNullOrWhiteSpace(_visit.MedicineName) ? "None (First Aid / Assessment Only)" : $"{_visit.MedicineQuantity}x {_visit.MedicineName}";
-        g.DrawString($"Medication Dispensed: {med}", regularFont, Brushes.DarkSlateGray, marginX + 42, curY + 44);
-        curY += 90;
-
-        // Checkboxes based on user's active choice
-        DrawPrintCheckbox(g, marginX + 35, curY, chkCleared.Checked, "Cleared to Return to Class", regularFont);
-        DrawPrintCheckbox(g, marginX + 240, curY, chkRest.Checked, "Excused for Bed Rest", regularFont);
-        DrawPrintCheckbox(g, marginX + 430, curY, chkHome.Checked, "Sent Home for Medical Attention", regularFont);
-        curY += 60;
-
-        // Signatures
-        int sigCol1 = marginX + 40;
-        int sigCol2 = marginX + docW - 300;
-        int sigW = 260;
-
-        string nurse = _nurseName;
-        g.DrawString(nurse, boldFont, Brushes.Black, new RectangleF(sigCol1, curY, sigW, 20), centerFormat);
-        g.DrawLine(linePen, sigCol1, curY + 22, sigCol1 + sigW, curY + 22);
-        g.DrawString("Attending School Nurse Signature", subFont, Brushes.Gray, new RectangleF(sigCol1, curY + 25, sigW, 20), centerFormat);
-
-        g.DrawLine(linePen, sigCol2, curY + 22, sigCol2 + sigW, curY + 22);
-        g.DrawString("Subject Teacher / Adviser Acknowledgment", subFont, Brushes.Gray, new RectangleF(sigCol2, curY + 25, sigW, 20), centerFormat);
-
-        e.HasMorePages = false;
-    }
-
-    private void DrawPrintCheckbox(Graphics g, int x, int y, bool isChecked, string label, Font font)
-    {
-        using var boxPen = new Pen(Color.Black, 1.5f);
-        g.DrawRectangle(boxPen, x, y + 2, 14, 14);
-        if (isChecked)
-        {
-            using var checkBrush = new SolidBrush(Color.Black);
-            g.FillRectangle(checkBrush, x + 3, y + 5, 8, 8);
-        }
-        g.DrawString(label, font, Brushes.Black, x + 20, y);
     }
 }
-

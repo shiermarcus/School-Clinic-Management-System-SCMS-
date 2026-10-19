@@ -22,4 +22,11 @@
     </Content>
   </ItemGroup>
 
+  <!-- Ensure designer files are nested under their code-behind for the VS Solution Explorer -->
+  <ItemGroup>
+    <Compile Update="Forms\LoginForm.Designer.cs">
+      <DependentUpon>LoginForm.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
 </Project>

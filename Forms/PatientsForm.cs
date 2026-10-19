@@ -9,176 +9,31 @@ using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms.Forms;
 
-public class PatientsForm : UserControl
+public partial class PatientsForm : UserControl
 {
     private readonly ClinicService _service;
-    private TextBox txtSearch = null!;
-    private ComboBox cmbTypeFilter = null!;
-    private DataGridView gridPatients = null!;
-    private Button btnAdd = null!;
-    private Button btnEdit = null!;
-    private Button btnDelete = null!;
-    private Button btnRefresh = null!;
-    private Label lblCount = null!;
 
     public PatientsForm(ClinicService service)
     {
         _service = service;
         InitializeComponent();
+        ConfigureRuntimeElements();
         LoadPatients();
     }
 
-    private void InitializeComponent()
+    private void ConfigureRuntimeElements()
     {
-        this.Dock = DockStyle.Fill;
-        this.BackColor = AppColors.BgMain;
-        this.Font = AppColors.BodyFont;
-        this.Padding = new Padding(28, 24, 28, 24);
-
-        // 1. TOP HEADER PANEL
-        var pnlHeader = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 65,
-            BackColor = AppColors.BgMain
-        };
-
-        var lblTitle = new Label
-        {
-            Text = "Patients & Student Directory",
-            Font = AppColors.HeaderFont,
-            ForeColor = AppColors.TextMain,
-            Location = new Point(0, 4),
-            AutoSize = true
-        };
-
-        var lblSub = new Label
-        {
-            Text = "Manage student, faculty, and school staff medical profiles",
-            Font = AppColors.SmallFont,
-            ForeColor = AppColors.TextMuted,
-            Location = new Point(2, 34),
-            AutoSize = true
-        };
-
-        lblCount = new Label
-        {
-            Text = "Total: 0 patients",
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = AppColors.Primary,
-            BackColor = AppColors.PrimaryLight,
-            Padding = new Padding(12, 6, 12, 6),
-            Location = new Point(pnlHeader.Width - 160, 10),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            AutoSize = true
-        };
-
-        pnlHeader.Controls.Add(lblTitle);
-        pnlHeader.Controls.Add(lblSub);
-        pnlHeader.Controls.Add(lblCount);
-
-        // 2. ACTION & FILTER TOOLBAR PANEL
-        var pnlToolbar = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 54,
-            BackColor = AppColors.BgMain,
-            Padding = new Padding(0, 6, 0, 10)
-        };
-
-        txtSearch = new TextBox
-        {
-            Location = new Point(0, 8),
-            Size = new Size(220, 32),
-            Font = new Font("Segoe UI", 10f),
-            PlaceholderText = "🔍  Search patient..."
-        };
-        txtSearch.TextChanged += (s, e) => FilterData();
-
-        cmbTypeFilter = new ComboBox
-        {
-            Location = new Point(230, 8),
-            Size = new Size(135, 32),
-            Font = new Font("Segoe UI", 9.5f),
-            DropDownStyle = ComboBoxStyle.DropDownList
-        };
-        cmbTypeFilter.Items.AddRange(new object[] { "All Types", "Student", "Faculty", "Staff", "Visitor" });
-        cmbTypeFilter.SelectedIndex = 0;
-        cmbTypeFilter.SelectedIndexChanged += (s, e) => FilterData();
-
-        btnRefresh = new Button
-        {
-            Text = "🔄 Refresh",
-            Location = new Point(375, 7),
-            Size = new Size(88, 33)
-        };
-        AppColors.StyleSecondaryButton(btnRefresh);
-        btnRefresh.Click += (s, e) => LoadPatients();
-
-        pnlToolbar.Controls.Add(txtSearch);
-        pnlToolbar.Controls.Add(cmbTypeFilter);
-        pnlToolbar.Controls.Add(btnRefresh);
-
-        // Right Action Buttons
-        var pnlActionsRight = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Right,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Height = 44,
-            FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false,
-            BackColor = AppColors.BgMain
-        };
-
-        btnDelete = new Button { Text = "🗑️ Delete", Size = new Size(88, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StyleDangerButton(btnDelete);
-        btnDelete.Click += BtnDelete_Click;
-
-        btnEdit = new Button { Text = "✏️ Edit", Size = new Size(80, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StyleSecondaryButton(btnEdit);
-        btnEdit.Click += BtnEdit_Click;
-
-        btnAdd = new Button { Text = "➕ Add Patient", Size = new Size(135, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StylePrimaryButton(btnAdd);
-        btnAdd.Click += BtnAdd_Click;
-
-        pnlActionsRight.Controls.Add(btnDelete);
-        pnlActionsRight.Controls.Add(btnEdit);
-        pnlActionsRight.Controls.Add(btnAdd);
-        pnlToolbar.Controls.Add(pnlActionsRight);
-
-        // 3. TABLE CARD CONTAINER
-        var pnlGridCard = new Panel
-        {
-            Dock = DockStyle.Fill,
-            BackColor = Color.White,
-            Padding = new Padding(1)
-        };
-        pnlGridCard.Paint += (s, e) =>
-        {
-            using var pen = new Pen(AppColors.CardBorder, 1);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
-        };
-
-        gridPatients = new DataGridView
-        {
-            Dock = DockStyle.Fill
-        };
         AppColors.StyleGrid(gridPatients);
         gridPatients.DoubleClick += (s, e) => BtnEdit_Click(s, e);
-        pnlGridCard.Controls.Add(gridPatients);
-
-        // CRITICAL DOCKING SEQUENCE
-        this.Controls.Add(pnlGridCard);
-        this.Controls.Add(pnlToolbar);
-        this.Controls.Add(pnlHeader);
-
-        pnlHeader.SendToBack();
-        pnlToolbar.SendToBack();
-        pnlGridCard.BringToFront();
-
+        txtSearch.TextChanged += (s, e) => FilterData();
+        cmbTypeFilter.SelectedIndexChanged += (s, e) => FilterData();
         SetupColumns();
+    }
+
+    private void PnlGridCard_Paint(object? sender, PaintEventArgs e)
+    {
+        using var pen = new Pen(AppColors.CardBorder, 1);
+        e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
     }
 
     private void SetupColumns()

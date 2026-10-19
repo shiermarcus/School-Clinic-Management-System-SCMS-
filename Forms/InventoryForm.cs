@@ -9,199 +9,35 @@ using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms.Forms;
 
-public class InventoryForm : UserControl
+public partial class InventoryForm : UserControl
 {
     private readonly ClinicService _service;
-    private TextBox txtSearch = null!;
-    private ComboBox cmbCategoryFilter = null!;
-    private ComboBox cmbStatusFilter = null!;
-    private DataGridView gridMedicines = null!;
-    private Button btnAdd = null!;
-    private Button btnEdit = null!;
-    private Button btnRestock = null!;
-    private Button btnDelete = null!;
-    private Button btnRefresh = null!;
-    private Label lblCount = null!;
 
     public InventoryForm(ClinicService service)
     {
         _service = service;
         InitializeComponent();
+        ConfigureRuntimeElements();
         LoadMedicines();
     }
 
-    private void InitializeComponent()
+    private void ConfigureRuntimeElements()
     {
-        this.Dock = DockStyle.Fill;
-        this.BackColor = AppColors.BgMain;
-        this.Font = AppColors.BodyFont;
-        this.Padding = new Padding(28, 24, 28, 24);
-
-        // 1. TOP HEADER PANEL
-        var pnlHeader = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 65,
-            BackColor = AppColors.BgMain
-        };
-
-        var lblTitle = new Label
-        {
-            Text = "Pharmacy & Medical Supplies Inventory",
-            Font = AppColors.HeaderFont,
-            ForeColor = AppColors.TextMain,
-            Location = new Point(0, 4),
-            AutoSize = true
-        };
-
-        var lblSub = new Label
-        {
-            Text = "Monitor stock quantities, reorder levels, and expiration dates",
-            Font = AppColors.SmallFont,
-            ForeColor = AppColors.TextMuted,
-            Location = new Point(2, 34),
-            AutoSize = true
-        };
-
-        lblCount = new Label
-        {
-            Text = "Total: 0 medicines",
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = AppColors.Primary,
-            BackColor = AppColors.PrimaryLight,
-            Padding = new Padding(12, 6, 12, 6),
-            Location = new Point(pnlHeader.Width - 160, 10),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            AutoSize = true
-        };
-
-        pnlHeader.Controls.Add(lblTitle);
-        pnlHeader.Controls.Add(lblSub);
-        pnlHeader.Controls.Add(lblCount);
-
-        // 2. ACTION & FILTER TOOLBAR PANEL
-        var pnlToolbar = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 54,
-            BackColor = AppColors.BgMain,
-            Padding = new Padding(0, 6, 0, 10)
-        };
-
-        // Left Filters (Search, Category, Status, Refresh)
-        txtSearch = new TextBox
-        {
-            Location = new Point(0, 8),
-            Size = new Size(180, 32),
-            Font = new Font("Segoe UI", 10f),
-            PlaceholderText = "🔍  Search SKU, name..."
-        };
-        txtSearch.TextChanged += (s, e) => FilterData();
-
-        cmbCategoryFilter = new ComboBox
-        {
-            Location = new Point(190, 8),
-            Size = new Size(155, 32),
-            Font = new Font("Segoe UI", 9.5f),
-            DropDownStyle = ComboBoxStyle.DropDownList
-        };
-        cmbCategoryFilter.Items.AddRange(new object[] { "All Categories", "Analgesic/Antipyretic", "Antihistamine", "Antacid", "Antispasmodic", "First Aid/Antiseptic", "Ointment", "Electrolytes", "Others" });
-        cmbCategoryFilter.SelectedIndex = 0;
-        cmbCategoryFilter.SelectedIndexChanged += (s, e) => FilterData();
-
-        cmbStatusFilter = new ComboBox
-        {
-            Location = new Point(355, 8),
-            Size = new Size(125, 32),
-            Font = new Font("Segoe UI", 9.5f),
-            DropDownStyle = ComboBoxStyle.DropDownList
-        };
-        cmbStatusFilter.Items.AddRange(new object[] { "All Status", "In Stock", "Low Stock", "Out of Stock", "Expiring", "Expired" });
-        cmbStatusFilter.SelectedIndex = 0;
-        cmbStatusFilter.SelectedIndexChanged += (s, e) => FilterData();
-
-        btnRefresh = new Button
-        {
-            Text = "🔄 Refresh",
-            Location = new Point(480, 7),
-            Size = new Size(88, 33)
-        };
-        AppColors.StyleSecondaryButton(btnRefresh);
-        btnRefresh.Click += (s, e) => LoadMedicines();
-
-        pnlToolbar.Controls.Add(txtSearch);
-        pnlToolbar.Controls.Add(cmbCategoryFilter);
-        pnlToolbar.Controls.Add(cmbStatusFilter);
-        pnlToolbar.Controls.Add(btnRefresh);
-
-        // Right Action Buttons
-        var pnlActionsRight = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Right,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Height = 44,
-            FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false,
-            BackColor = AppColors.BgMain
-        };
-
-        btnDelete = new Button { Text = "🗑️ Delete", Size = new Size(88, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StyleDangerButton(btnDelete);
-        btnDelete.Click += BtnDelete_Click;
-
-        btnEdit = new Button { Text = "✏️ Edit", Size = new Size(80, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StyleSecondaryButton(btnEdit);
-        btnEdit.Click += BtnEdit_Click;
-
-        btnRestock = new Button { Text = "📦 Restock", Size = new Size(100, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StyleSuccessButton(btnRestock);
-        btnRestock.Click += BtnRestock_Click;
-
-        btnAdd = new Button { Text = "➕ Add Medicine", Size = new Size(140, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StylePrimaryButton(btnAdd);
-        btnAdd.Click += BtnAdd_Click;
-
-        pnlActionsRight.Controls.Add(btnDelete);
-        pnlActionsRight.Controls.Add(btnEdit);
-        pnlActionsRight.Controls.Add(btnRestock);
-        pnlActionsRight.Controls.Add(btnAdd);
-        pnlToolbar.Controls.Add(pnlActionsRight);
-
-        // 3. TABLE CARD CONTAINER
-        var pnlGridCard = new Panel
-        {
-            Dock = DockStyle.Fill,
-            BackColor = Color.White,
-            Padding = new Padding(1)
-        };
-        pnlGridCard.Paint += (s, e) =>
-        {
-            using var pen = new Pen(AppColors.CardBorder, 1);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
-        };
-
-        gridMedicines = new DataGridView
-        {
-            Dock = DockStyle.Fill
-        };
         AppColors.StyleGrid(gridMedicines);
         gridMedicines.DoubleClick += (s, e) => BtnEdit_Click(s, e);
         gridMedicines.CellPainting += GridMedicines_CellPainting;
 
-        pnlGridCard.Controls.Add(gridMedicines);
-
-        // CRITICAL DOCKING SEQUENCE:
-        // Top panels must be added and sent to back in natural top-down order
-        this.Controls.Add(pnlGridCard); // Fill
-        this.Controls.Add(pnlToolbar);  // Top
-        this.Controls.Add(pnlHeader);   // Top
-
-        pnlHeader.SendToBack();
-        pnlToolbar.SendToBack();
-        pnlGridCard.BringToFront();
+        txtSearch.TextChanged += (s, e) => FilterData();
+        cmbCategoryFilter.SelectedIndexChanged += (s, e) => FilterData();
+        cmbStatusFilter.SelectedIndexChanged += (s, e) => FilterData();
 
         SetupColumns();
+    }
+
+    private void PnlGridCard_Paint(object? sender, PaintEventArgs e)
+    {
+        using var pen = new Pen(AppColors.CardBorder, 1);
+        e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
     }
 
     private void SetupColumns()
@@ -223,7 +59,6 @@ public class InventoryForm : UserControl
         gridMedicines.RowTemplate.Height = 50;
     }
 
-    // Custom badge painting for status column
     private void GridMedicines_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
     {
         if (e.Graphics != null && e.RowIndex >= 0 && e.ColumnIndex == gridMedicines.Columns["Status"].Index)
@@ -287,25 +122,37 @@ public class InventoryForm : UserControl
     private void FilterData()
     {
         string search = txtSearch.Text.Trim();
-        if (search.StartsWith("🔍")) search = search.Replace("🔍", "").Trim();
         string cat = cmbCategoryFilter.SelectedItem?.ToString() ?? "All Categories";
-        string status = cmbStatusFilter.SelectedItem?.ToString() ?? "All Status";
+        string stat = cmbStatusFilter.SelectedItem?.ToString() ?? "All Status";
 
-        var list = _service.GetAllMedicines(
-            search: string.IsNullOrWhiteSpace(search) ? null : search,
-            category: cat == "All Categories" ? null : cat
-        );
+        var list = _service.GetAllMedicines(string.IsNullOrWhiteSpace(search) ? null : search);
 
-        if (status == "Low Stock")
-            list = list.Where(m => m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0).ToList();
-        else if (status == "Out of Stock")
-            list = list.Where(m => m.CurrentStock <= 0).ToList();
-        else if (status == "In Stock")
-            list = list.Where(m => m.CurrentStock > m.ReorderLevel).ToList();
-        else if (status == "Expired")
-            list = list.Where(m => DateTime.TryParse(m.ExpiryDate, out var exp) && exp.Date < DateTime.Today).ToList();
-        else if (status == "Expiring")
-            list = list.Where(m => DateTime.TryParse(m.ExpiryDate, out var exp) && exp.Date >= DateTime.Today && (exp.Date - DateTime.Today).TotalDays <= 14).ToList();
+        if (cat != "All Categories")
+        {
+            list = list.Where(m => string.Equals(m.Category, cat, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        if (stat != "All Status")
+        {
+            list = list.Where(m =>
+            {
+                bool hasExp = DateTime.TryParse(m.ExpiryDate, out var expDate);
+                bool isExp = hasExp && expDate.Date < DateTime.Today;
+                bool isNearExp = hasExp && !isExp && (expDate.Date - DateTime.Today).TotalDays <= 14;
+                bool isOut = m.CurrentStock <= 0;
+                bool isLow = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
+
+                return stat switch
+                {
+                    "Out of Stock" => isOut,
+                    "Low Stock"    => isLow,
+                    "In Stock"     => !isOut && !isLow,
+                    "Expiring"     => isNearExp,
+                    "Expired"      => isExp,
+                    _              => true
+                };
+            }).ToList();
+        }
 
         ApplyListToGrid(list);
     }
@@ -420,4 +267,3 @@ public class InventoryForm : UserControl
         }
     }
 }
-

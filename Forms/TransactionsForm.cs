@@ -8,140 +8,29 @@ using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms.Forms;
 
-public class TransactionsForm : UserControl
+public partial class TransactionsForm : UserControl
 {
     private readonly ClinicService _service;
-    private ComboBox cmbMedFilter = null!;
-    private DataGridView gridTrans = null!;
-    private Button btnRefresh = null!;
-    private Label lblCount = null!;
 
     public TransactionsForm(ClinicService service)
     {
         _service = service;
         InitializeComponent();
+        ConfigureRuntimeElements();
         LoadMedicinesAndTransactions();
     }
 
-    private void InitializeComponent()
+    private void ConfigureRuntimeElements()
     {
-        this.Dock = DockStyle.Fill;
-        this.BackColor = AppColors.BgMain;
-        this.Font = AppColors.BodyFont;
-        this.Padding = new Padding(28, 24, 28, 24);
-
-        // 1. TOP HEADER PANEL
-        var pnlHeader = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 65,
-            BackColor = AppColors.BgMain
-        };
-
-        var lblTitle = new Label
-        {
-            Text = "Stock Movement & Dispensing Audit Trail",
-            Font = AppColors.HeaderFont,
-            ForeColor = AppColors.TextMain,
-            Location = new Point(0, 4),
-            AutoSize = true
-        };
-
-        var lblSub = new Label
-        {
-            Text = "Complete accountability log for restocked medicines and dispensed supplies",
-            Font = AppColors.SmallFont,
-            ForeColor = AppColors.TextMuted,
-            Location = new Point(2, 34),
-            AutoSize = true
-        };
-
-        lblCount = new Label
-        {
-            Text = "Total: 0 logs",
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = AppColors.Primary,
-            BackColor = AppColors.PrimaryLight,
-            Padding = new Padding(12, 6, 12, 6),
-            Location = new Point(pnlHeader.Width - 160, 10),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            AutoSize = true
-        };
-
-        pnlHeader.Controls.Add(lblTitle);
-        pnlHeader.Controls.Add(lblSub);
-        pnlHeader.Controls.Add(lblCount);
-
-        // 2. FILTER TOOLBAR PANEL
-        var pnlToolbar = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 54,
-            BackColor = AppColors.BgMain,
-            Padding = new Padding(0, 6, 0, 10)
-        };
-
-        var lblFilter = new Label
-        {
-            Text = "Filter by Medicine:",
-            Location = new Point(0, 13),
-            AutoSize = true,
-            Font = AppColors.BodyBoldFont,
-            ForeColor = AppColors.TextMain
-        };
-
-        cmbMedFilter = new ComboBox
-        {
-            Location = new Point(140, 8),
-            Size = new Size(320, 32),
-            Font = new Font("Segoe UI", 9.5f),
-            DropDownStyle = ComboBoxStyle.DropDownList
-        };
-        cmbMedFilter.SelectedIndexChanged += (s, e) => FilterTransactions();
-
-        btnRefresh = new Button
-        {
-            Text = "🔄 Refresh",
-            Location = new Point(475, 7),
-            Size = new Size(88, 33)
-        };
-        AppColors.StyleSecondaryButton(btnRefresh);
-        btnRefresh.Click += (s, e) => LoadMedicinesAndTransactions();
-
-        pnlToolbar.Controls.Add(lblFilter);
-        pnlToolbar.Controls.Add(cmbMedFilter);
-        pnlToolbar.Controls.Add(btnRefresh);
-
-        // 3. TABLE CARD CONTAINER
-        var pnlGridCard = new Panel
-        {
-            Dock = DockStyle.Fill,
-            BackColor = Color.White,
-            Padding = new Padding(1)
-        };
-        pnlGridCard.Paint += (s, e) =>
-        {
-            using var pen = new Pen(AppColors.CardBorder, 1);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
-        };
-
-        gridTrans = new DataGridView
-        {
-            Dock = DockStyle.Fill
-        };
         AppColors.StyleGrid(gridTrans);
-        pnlGridCard.Controls.Add(gridTrans);
-
-        // CRITICAL DOCKING SEQUENCE
-        this.Controls.Add(pnlGridCard);
-        this.Controls.Add(pnlToolbar);
-        this.Controls.Add(pnlHeader);
-
-        pnlHeader.SendToBack();
-        pnlToolbar.SendToBack();
-        pnlGridCard.BringToFront();
-
         SetupColumns();
+        cmbMedFilter.SelectedIndexChanged += (s, e) => FilterTransactions();
+    }
+
+    private void PnlGridCard_Paint(object? sender, PaintEventArgs e)
+    {
+        using var pen = new Pen(AppColors.CardBorder, 1);
+        e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
     }
 
     private void SetupColumns()

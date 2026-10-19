@@ -9,179 +9,36 @@ using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms.Forms;
 
-public class VisitsForm : UserControl
+public partial class VisitsForm : UserControl
 {
     private readonly ClinicService _service;
     private readonly UserAccount? _currentUser;
-    private TextBox txtSearch = null!;
-    private ComboBox cmbDispositionFilter = null!;
-    private DataGridView gridVisits = null!;
-    private Button btnNewVisit = null!;
-    private Button btnUpdateStatus = null!;
-    private Button btnRefresh = null!;
-    private Label lblCount = null!;
 
     public VisitsForm(ClinicService service, UserAccount? currentUser = null)
     {
         _service = service;
         _currentUser = currentUser;
         InitializeComponent();
+        ConfigureRuntimeElements();
         LoadVisits();
     }
 
-    private void InitializeComponent()
+    private void ConfigureRuntimeElements()
     {
-        this.Dock = DockStyle.Fill;
-        this.BackColor = AppColors.BgMain;
-        this.Font = AppColors.BodyFont;
-        this.Padding = new Padding(28, 24, 28, 24);
-
-        // 1. TOP HEADER PANEL
-        var pnlHeader = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 65,
-            BackColor = AppColors.BgMain
-        };
-
-        var lblTitle = new Label
-        {
-            Text = "Clinic Consultations & Visits Log",
-            Font = AppColors.HeaderFont,
-            ForeColor = AppColors.TextMain,
-            Location = new Point(0, 4),
-            AutoSize = true
-        };
-
-        var lblSub = new Label
-        {
-            Text = "Track patient symptoms, vital signs, dispensed medicine, and clinic stays",
-            Font = AppColors.SmallFont,
-            ForeColor = AppColors.TextMuted,
-            Location = new Point(2, 34),
-            AutoSize = true
-        };
-
-        lblCount = new Label
-        {
-            Text = "Total: 0 visits",
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = AppColors.Primary,
-            BackColor = AppColors.PrimaryLight,
-            Padding = new Padding(12, 6, 12, 6),
-            Location = new Point(pnlHeader.Width - 160, 10),
-            Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            AutoSize = true
-        };
-
-        pnlHeader.Controls.Add(lblTitle);
-        pnlHeader.Controls.Add(lblSub);
-        pnlHeader.Controls.Add(lblCount);
-
-        // 2. ACTION & FILTER TOOLBAR PANEL
-        var pnlToolbar = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 54,
-            BackColor = AppColors.BgMain,
-            Padding = new Padding(0, 6, 0, 10)
-        };
-
-        txtSearch = new TextBox
-        {
-            Location = new Point(0, 8),
-            Size = new Size(200, 32),
-            Font = new Font("Segoe UI", 10f),
-            PlaceholderText = "🔍  Search visit ID..."
-        };
-        txtSearch.TextChanged += (s, e) => FilterData();
-
-        cmbDispositionFilter = new ComboBox
-        {
-            Location = new Point(210, 8),
-            Size = new Size(150, 32),
-            Font = new Font("Segoe UI", 9.5f),
-            DropDownStyle = ComboBoxStyle.DropDownList
-        };
-        cmbDispositionFilter.Items.AddRange(new object[] { "All Dispositions", "Returned to Class", "Sent Home", "Resting in Clinic", "Referred to Hospital", "Observation" });
-        cmbDispositionFilter.SelectedIndex = 0;
-        cmbDispositionFilter.SelectedIndexChanged += (s, e) => FilterData();
-
-        btnRefresh = new Button
-        {
-            Text = "🔄 Refresh",
-            Location = new Point(370, 7),
-            Size = new Size(88, 33)
-        };
-        AppColors.StyleSecondaryButton(btnRefresh);
-        btnRefresh.Click += (s, e) => LoadVisits();
-
-        pnlToolbar.Controls.Add(txtSearch);
-        pnlToolbar.Controls.Add(cmbDispositionFilter);
-        pnlToolbar.Controls.Add(btnRefresh);
-
-        // Right Action Buttons
-        var pnlActionsRight = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Right,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Height = 44,
-            FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false,
-            BackColor = AppColors.BgMain
-        };
-
-        var btnSlip = new Button { Text = "📄 Official Pass", Size = new Size(130, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StyleSuccessButton(btnSlip);
-        btnSlip.Click += BtnSlip_Click;
-
-        btnUpdateStatus = new Button { Text = "⏱️ Update Status", Size = new Size(140, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StyleSecondaryButton(btnUpdateStatus);
-        btnUpdateStatus.Click += BtnUpdateStatus_Click;
-
-        btnNewVisit = new Button { Text = "➕ Record Visit", Size = new Size(145, 33), Margin = new Padding(4, 7, 0, 0) };
-        AppColors.StylePrimaryButton(btnNewVisit);
-        btnNewVisit.Click += BtnNewVisit_Click;
-
-        pnlActionsRight.Controls.Add(btnSlip);
-        pnlActionsRight.Controls.Add(btnUpdateStatus);
-        pnlActionsRight.Controls.Add(btnNewVisit);
-        pnlToolbar.Controls.Add(pnlActionsRight);
-
-        // 3. TABLE CARD CONTAINER
-        var pnlGridCard = new Panel
-        {
-            Dock = DockStyle.Fill,
-            BackColor = Color.White,
-            Padding = new Padding(1)
-        };
-        pnlGridCard.Paint += (s, e) =>
-        {
-            using var pen = new Pen(AppColors.CardBorder, 1);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
-        };
-
-        gridVisits = new DataGridView
-        {
-            Dock = DockStyle.Fill
-        };
         AppColors.StyleGrid(gridVisits);
         gridVisits.DoubleClick += (s, e) => BtnUpdateStatus_Click(s, e);
         gridVisits.CellPainting += GridVisits_CellPainting;
 
-        pnlGridCard.Controls.Add(gridVisits);
-
-        // CRITICAL DOCKING SEQUENCE
-        this.Controls.Add(pnlGridCard);
-        this.Controls.Add(pnlToolbar);
-        this.Controls.Add(pnlHeader);
-
-        pnlHeader.SendToBack();
-        pnlToolbar.SendToBack();
-        pnlGridCard.BringToFront();
+        txtSearch.TextChanged += (s, e) => FilterData();
+        cmbDispositionFilter.SelectedIndexChanged += (s, e) => FilterData();
 
         SetupColumns();
+    }
+
+    private void PnlGridCard_Paint(object? sender, PaintEventArgs e)
+    {
+        using var pen = new Pen(AppColors.CardBorder, 1);
+        e.Graphics.DrawRectangle(pen, 0, 0, pnlGridCard.Width - 1, pnlGridCard.Height - 1);
     }
 
     private void SetupColumns()
@@ -333,6 +190,7 @@ public class VisitsForm : UserControl
             LoadVisits();
         }
     }
+
     private void BtnSlip_Click(object? sender, EventArgs e)
     {
         var selected = GetSelectedVisit();
@@ -347,4 +205,3 @@ public class VisitsForm : UserControl
         LoadVisits();
     }
 }
-
