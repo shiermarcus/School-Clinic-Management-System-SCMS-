@@ -382,9 +382,10 @@ partial class DashboardControl
         btnRestock.Location = new System.Drawing.Point(390, 4);
         btnRestock.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
         btnRestock.Name = "btnRestock";
-        btnRestock.Size = new System.Drawing.Size(175, 36);
+        btnRestock.Size = new System.Drawing.Size(195, 36);
         btnRestock.TabIndex = 2;
-        btnRestock.Text = "📦 Pharmacy & Restock";
+        btnRestock.Text = "📦  Pharmacy & Restock";
+        btnRestock.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
         btnRestock.UseMnemonic = false;
         btnRestock.UseVisualStyleBackColor = false;
         // 

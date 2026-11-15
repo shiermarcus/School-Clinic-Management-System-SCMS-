@@ -69,6 +69,7 @@ public partial class DashboardControl : UserControl
         AppColors.StylePrimaryButton(btnNewConsult);
         AppColors.StyleSecondaryButton(btnNewPatient);
         AppColors.StyleSuccessButton(btnRestock);
+        btnRestock.TextAlign = ContentAlignment.MiddleCenter;
 
         bool isStaff = string.Equals(_currentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
         if (isStaff)

@@ -316,16 +316,25 @@ partial class PatientDetailForm
         lblGradeLevel.ForeColor = System.Drawing.Color.FromArgb(26, 10, 15);
         lblGradeLevel.Location = new System.Drawing.Point(345, 98);
         lblGradeLevel.Name = "lblGradeLevel";
-        lblGradeLevel.Size = new System.Drawing.Size(183, 17);
+        lblGradeLevel.Size = new System.Drawing.Size(74, 17);
         lblGradeLevel.TabIndex = 7;
-        lblGradeLevel.Text = "Grade Level / Department *";
+        lblGradeLevel.Text = "Program *";
         lblGradeLevel.UseMnemonic = false;
         // 
         // cmbGradeLevel
         // 
+        cmbGradeLevel.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
         cmbGradeLevel.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         cmbGradeLevel.FormattingEnabled = true;
-        cmbGradeLevel.Items.AddRange(new object[] { "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12", "SCS - BSIT", "SCS - BSCS", "College of Education", "College of Business", "Faculty / Staff" });
+        cmbGradeLevel.Items.AddRange(new object[] {
+            "Bachelor of Science in Information Technology (BSIT)",
+            "Bachelor of Science in Computer Science (BSCS)",
+            "Bachelor of Science in Business Administration (BSBA)",
+            "Bachelor of Science in Office Administration (BSOA)",
+            "Bachelor of Science in Hospitality Management (BSHM)",
+            "Bachelor of Science in Tourism Management (BSTM)",
+            "Bachelor of Secondary Education (BSE)"
+        });
         cmbGradeLevel.Location = new System.Drawing.Point(345, 118);
         cmbGradeLevel.Name = "cmbGradeLevel";
         cmbGradeLevel.Size = new System.Drawing.Size(305, 24);

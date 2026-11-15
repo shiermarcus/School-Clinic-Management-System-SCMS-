@@ -38,7 +38,7 @@ public partial class PatientDetailForm : Form
         bool isEdit = _existingPatient != null;
         this.Text = isEdit ? "Edit Patient Information" : "Register New Patient";
         lblTitle.Text = isEdit ? $"Edit: {_existingPatient!.FullName} ({_existingPatient.PatientCode})" : "Register New Patient Record";
-        lblSub.Text = isEdit ? "Update personal details, grade level, medical history, and emergency contacts" : "Create a medical record file for a student, faculty member, or staff";
+        lblSub.Text = isEdit ? "Update personal details, academic program, medical history, and emergency contacts" : "Create a medical record file for a student, faculty member, or staff";
         btnSave.Text = isEdit ? "💾 Update Patient" : "💾 Register Patient";
         btnSaveAndVisit.Visible = !isEdit;
 
@@ -76,7 +76,26 @@ public partial class PatientDetailForm : Form
             txtFullName.Text = _existingPatient.FullName;
             txtPatientCode.Text = _existingPatient.PatientCode;
             cmbPatientType.SelectedItem = _existingPatient.PatientType;
-            cmbGradeLevel.Text = _existingPatient.GradeLevel;
+            if (cmbGradeLevel.Items.Contains(_existingPatient.GradeLevel))
+            {
+                cmbGradeLevel.SelectedItem = _existingPatient.GradeLevel;
+            }
+            else
+            {
+                // Try fuzzy/acronym match (e.g. "BSIT", "SCS - BSIT")
+                var match = cmbGradeLevel.Items.Cast<string>().FirstOrDefault(i =>
+                    i.IndexOf(_existingPatient.GradeLevel, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    _existingPatient.GradeLevel.IndexOf(i, StringComparison.OrdinalIgnoreCase) >= 0);
+                if (match != null)
+                {
+                    cmbGradeLevel.SelectedItem = match;
+                }
+                else if (cmbGradeLevel.Items.Count > 0)
+                {
+                    cmbGradeLevel.Items.Add(_existingPatient.GradeLevel);
+                    cmbGradeLevel.SelectedItem = _existingPatient.GradeLevel;
+                }
+            }
             txtSection.Text = _existingPatient.Section;
             cmbGender.SelectedItem = _existingPatient.Gender;
             numAge.Value = Math.Max(1, _existingPatient.Age);

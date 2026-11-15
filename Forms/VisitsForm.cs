@@ -26,6 +26,8 @@ public partial class VisitsForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        SetupColumns();
+
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
 
         AppColors.StyleGrid(gridVisits);
@@ -35,6 +37,12 @@ public partial class VisitsForm : UserControl
         }
         gridVisits.CellPainting += GridVisits_CellPainting;
 
+        if (!isStaff && !cmbDispositionFilter.Items.Contains("Archived"))
+            cmbDispositionFilter.Items.Add("Archived");
+
+        if (cmbDispositionFilter.SelectedIndex < 0)
+            cmbDispositionFilter.SelectedIndex = 0;
+
         txtSearch.TextChanged += (s, e) => FilterData();
         cmbDispositionFilter.SelectedIndexChanged += (s, e) =>
         {
@@ -43,10 +51,6 @@ public partial class VisitsForm : UserControl
             FilterData();
         };
 
-        if (!isStaff && !cmbDispositionFilter.Items.Contains("Archived"))
-            cmbDispositionFilter.Items.Add("Archived");
-
-        SetupColumns();
         ApplyRoleRestrictions();
     }
 
@@ -158,15 +162,7 @@ public partial class VisitsForm : UserControl
 
     public void LoadVisits()
     {
-        try
-        {
-            var visits = _service.GetAllVisits(archivedOnly: false);
-            ApplyListToGrid(visits);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error loading consultations: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        FilterData();
     }
 
     private void FilterData()

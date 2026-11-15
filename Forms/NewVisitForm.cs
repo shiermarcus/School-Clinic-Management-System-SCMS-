@@ -20,7 +20,8 @@ public partial class NewVisitForm : Form
     public NewVisitForm(ClinicService service, UserAccount? currentUser = null, int? preselectedPatientId = null)
     {
         _service = service;
-        _nurseName = currentUser?.FullName ?? "Nurse Joyce Alcantara, RN";
+        var user = currentUser ?? ClinicSession.CurrentUser;
+        _nurseName = !string.IsNullOrWhiteSpace(user?.FullName) ? user.FullName : (user?.Username ?? "Nurse Joyce Alcantara, RN");
         _preselectedPatientId = preselectedPatientId;
         InitializeComponent();
         ConfigureRuntimeElements();
@@ -30,6 +31,9 @@ public partial class NewVisitForm : Form
     private void ConfigureRuntimeElements()
     {
         txtNurse.Text = _nurseName;
+        txtNurse.ReadOnly = true;
+        txtNurse.BackColor = Color.FromArgb(241, 245, 249);
+        txtNurse.TabStop = false;
         txtTimeIn.Text = DateTime.Now.ToString("hh:mm tt");
         AppColors.ApplyAppIcon(this);
     }

@@ -687,11 +687,14 @@ partial class NewVisitForm
         // 
         // txtNurse
         // 
+        txtNurse.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
         txtNurse.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         txtNurse.Location = new System.Drawing.Point(345, 60);
         txtNurse.Name = "txtNurse";
+        txtNurse.ReadOnly = true;
         txtNurse.Size = new System.Drawing.Size(321, 24);
         txtNurse.TabIndex = 4;
+        txtNurse.TabStop = false;
         // 
         // lblRemarks
         // 

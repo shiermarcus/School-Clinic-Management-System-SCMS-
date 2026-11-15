@@ -24,6 +24,8 @@ public partial class PatientsForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        SetupColumns();
+
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
 
         AppColors.StyleGrid(gridPatients);
@@ -31,6 +33,13 @@ public partial class PatientsForm : UserControl
         {
             gridPatients.DoubleClick += (s, e) => BtnEdit_Click(s, e);
         }
+
+        if (!isStaff && !cmbTypeFilter.Items.Contains("Archived"))
+            cmbTypeFilter.Items.Add("Archived");
+
+        if (cmbTypeFilter.SelectedIndex < 0)
+            cmbTypeFilter.SelectedIndex = 0;
+
         txtSearch.TextChanged += (s, e) => FilterData();
         cmbTypeFilter.SelectedIndexChanged += (s, e) =>
         {
@@ -39,10 +48,6 @@ public partial class PatientsForm : UserControl
             FilterData();
         };
 
-        if (!isStaff && !cmbTypeFilter.Items.Contains("Archived"))
-            cmbTypeFilter.Items.Add("Archived");
-
-        SetupColumns();
         ApplyRoleRestrictions();
     }
 
@@ -110,15 +115,7 @@ public partial class PatientsForm : UserControl
 
     public void LoadPatients()
     {
-        try
-        {
-            var patients = _service.GetAllPatients(archivedOnly: false);
-            ApplyListToGrid(patients);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error loading patients: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        FilterData();
     }
 
     private void FilterData()

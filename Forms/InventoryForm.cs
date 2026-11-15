@@ -176,15 +176,7 @@ public partial class InventoryForm : UserControl
 
     public void LoadMedicines()
     {
-        try
-        {
-            var meds = _service.GetAllMedicines(archivedOnly: false);
-            ApplyListToGrid(meds);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Error loading medicines: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        FilterData();
     }
 
     private void FilterData()
