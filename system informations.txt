@@ -2,7 +2,6 @@ NEED TO FIX
     - Users should not be able to access the records of another users and workers (exceptAdmin).
     - Only Doctor and Nurses can diagnose, give medicine, and update patient record. 
     - Application need to optimize it doesnt load right away whenever I go to different forms.  
-    - 
 
 
 
