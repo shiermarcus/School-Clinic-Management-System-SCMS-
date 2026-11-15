@@ -15,22 +15,26 @@ public class ClinicService
     }
 
     #region Patients
-    public List<Patient> GetAllPatients(string? search = null)
+    public List<Patient> GetAllPatients(string? search = null, bool archivedOnly = false)
     {
         var list = new List<Patient>();
         using var conn = _db.CreateConnection();
         conn.Open();
 
         using var cmd = conn.CreateCommand();
+        string archiveFilter = archivedOnly
+            ? "IsArchived = 1"
+            : "(IsArchived = 0 OR IsArchived IS NULL)";
+
         if (string.IsNullOrWhiteSpace(search))
         {
-            cmd.CommandText = "SELECT * FROM Patients ORDER BY FullName ASC;";
+            cmd.CommandText = $"SELECT * FROM Patients WHERE {archiveFilter} ORDER BY FullName ASC;";
         }
         else
         {
-            cmd.CommandText = @"
+            cmd.CommandText = $@"
                 SELECT * FROM Patients 
-                WHERE FullName LIKE @q OR PatientCode LIKE @q OR GradeLevel LIKE @q OR Section LIKE @q
+                WHERE {archiveFilter} AND (FullName LIKE @q OR PatientCode LIKE @q OR GradeLevel LIKE @q OR Section LIKE @q)
                 ORDER BY FullName ASC;";
             cmd.Parameters.AddWithValue("@q", $"%{search.Trim()}%");
         }
@@ -123,6 +127,28 @@ public class ClinicService
         return cmd.ExecuteNonQuery() > 0;
     }
 
+    public bool ArchivePatient(int id)
+    {
+        using var conn = _db.CreateConnection();
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Patients SET IsArchived = 1 WHERE Id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        return cmd.ExecuteNonQuery() > 0;
+    }
+
+    public bool RestorePatient(int id)
+    {
+        using var conn = _db.CreateConnection();
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Patients SET IsArchived = 0 WHERE Id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        return cmd.ExecuteNonQuery() > 0;
+    }
+
     public bool DeletePatient(int id)
     {
         using var conn = _db.CreateConnection();
@@ -136,13 +162,17 @@ public class ClinicService
     #endregion
 
     #region Medicines & Inventory
-    public List<Medicine> GetAllMedicines(string? category = null, string? status = null, string? search = null)
+    public List<Medicine> GetAllMedicines(string? category = null, string? status = null, string? search = null, bool archivedOnly = false)
     {
         var list = new List<Medicine>();
         using var conn = _db.CreateConnection();
         conn.Open();
 
-        var query = "SELECT * FROM Medicines WHERE 1=1";
+        // Filter active vs archived
+        var query = archivedOnly
+            ? "SELECT * FROM Medicines WHERE IsArchived = 1"
+            : "SELECT * FROM Medicines WHERE (IsArchived = 0 OR IsArchived IS NULL)";
+
         if (!string.IsNullOrWhiteSpace(category) && category != "All")
             query += " AND Category = @cat";
         if (!string.IsNullOrWhiteSpace(search))
@@ -260,6 +290,28 @@ public class ClinicService
         return cmd.ExecuteNonQuery() > 0;
     }
 
+    public bool ArchiveMedicine(int id)
+    {
+        using var conn = _db.CreateConnection();
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Medicines SET IsArchived = 1, LastUpdated = NOW() WHERE Id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        return cmd.ExecuteNonQuery() > 0;
+    }
+
+    public bool RestoreMedicine(int id)
+    {
+        using var conn = _db.CreateConnection();
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Medicines SET IsArchived = 0, LastUpdated = NOW() WHERE Id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        return cmd.ExecuteNonQuery() > 0;
+    }
+
     public bool DeleteMedicine(int id)
     {
         using var conn = _db.CreateConnection();
@@ -330,20 +382,24 @@ public class ClinicService
     #endregion
 
     #region Clinic Visits & Dispensing
-    public List<ClinicVisit> GetAllVisits(string? search = null, string? date = null)
+    public List<ClinicVisit> GetAllVisits(string? search = null, string? date = null, bool archivedOnly = false)
     {
         var list = new List<ClinicVisit>();
         using var conn = _db.CreateConnection();
         conn.Open();
 
-        var query = @"
+        string archiveFilter = archivedOnly
+            ? "AND (v.IsArchived = 1)"
+            : "AND (v.IsArchived = 0 OR v.IsArchived IS NULL)";
+
+        var query = $@"
             SELECT v.*, p.FullName as PatientName, p.PatientCode, p.PatientType, 
                    CONCAT(p.GradeLevel, ' - ', p.Section) as GradeAndSection, p.KnownAllergies,
                    m.BrandName as MedicineBrand, m.Dosage as MedicineDosage
             FROM ClinicVisits v
             JOIN Patients p ON v.PatientId = p.Id
             LEFT JOIN Medicines m ON v.MedicineId = m.Id
-            WHERE 1=1";
+            WHERE 1=1 {archiveFilter}";
 
         if (!string.IsNullOrWhiteSpace(date))
             query += " AND DATE(v.VisitDate) = DATE(@d)";
@@ -362,6 +418,28 @@ public class ClinicService
         while (reader.Read())
             list.Add(MapClinicVisit(reader));
         return list;
+    }
+
+    public bool ArchiveVisit(int id)
+    {
+        using var conn = _db.CreateConnection();
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE ClinicVisits SET IsArchived = 1 WHERE Id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        return cmd.ExecuteNonQuery() > 0;
+    }
+
+    public bool RestoreVisit(int id)
+    {
+        using var conn = _db.CreateConnection();
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE ClinicVisits SET IsArchived = 0 WHERE Id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        return cmd.ExecuteNonQuery() > 0;
     }
 
     public ClinicVisit? GetVisitById(int id)
@@ -517,25 +595,25 @@ public class ClinicService
 
         using (var cmd = conn.CreateCommand())
         {
-            cmd.CommandText = "SELECT COUNT(*) FROM Patients;";
+            cmd.CommandText = "SELECT COUNT(*) FROM Patients WHERE (IsArchived = 0 OR IsArchived IS NULL);";
             stats.TotalPatients = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
         using (var cmd = conn.CreateCommand())
         {
-            cmd.CommandText = "SELECT COUNT(*) FROM Medicines;";
+            cmd.CommandText = "SELECT COUNT(*) FROM Medicines WHERE (IsArchived = 0 OR IsArchived IS NULL);";
             stats.TotalMedicines = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
         using (var cmd = conn.CreateCommand())
         {
-            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE DATE(VisitDate) = CURDATE();";
+            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE DATE(VisitDate) = CURDATE() AND (IsArchived = 0 OR IsArchived IS NULL);";
             stats.VisitsToday = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
         using (var cmd = conn.CreateCommand())
         {
-            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE Disposition = 'Resting in Clinic' AND (TimeOut IS NULL OR TimeOut = '');";
+            cmd.CommandText = "SELECT COUNT(*) FROM ClinicVisits WHERE Disposition = 'Resting in Clinic' AND (TimeOut IS NULL OR TimeOut = '') AND (IsArchived = 0 OR IsArchived IS NULL);";
             stats.ActiveRestingPatients = Convert.ToInt32(cmd.ExecuteScalar());
         }
 
@@ -565,7 +643,7 @@ public class ClinicService
                     SELECT CURDATE() - INTERVAL 1 DAY UNION ALL
                     SELECT CURDATE()
                 ) d
-                LEFT JOIN ClinicVisits v ON DATE(v.VisitDate) = d.d
+                LEFT JOIN ClinicVisits v ON DATE(v.VisitDate) = d.d AND (v.IsArchived = 0 OR v.IsArchived IS NULL)
                 GROUP BY d.d ORDER BY d.d ASC;";
 
             using var reader = cmd.ExecuteReader();
@@ -584,6 +662,7 @@ public class ClinicService
             cmd.CommandText = @"
                 SELECT ChiefComplaint, COUNT(*) as Count 
                 FROM ClinicVisits 
+                WHERE (IsArchived = 0 OR IsArchived IS NULL)
                 GROUP BY ChiefComplaint 
                 ORDER BY Count DESC 
                 LIMIT 5;";
@@ -681,7 +760,8 @@ public class ClinicService
             EmergencyContactPhone = reader.IsDBNull(reader.GetOrdinal("EmergencyContactPhone")) ? "" : reader.GetString(reader.GetOrdinal("EmergencyContactPhone")),
             EmergencyContactRelation = reader.IsDBNull(reader.GetOrdinal("EmergencyContactRelation")) ? "Parent" : reader.GetString(reader.GetOrdinal("EmergencyContactRelation")),
             MedicalNotes = reader.IsDBNull(reader.GetOrdinal("MedicalNotes")) ? "" : reader.GetString(reader.GetOrdinal("MedicalNotes")),
-            CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
+            CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
+            IsArchived = HasColumn(reader, "IsArchived") && !reader.IsDBNull(reader.GetOrdinal("IsArchived")) && reader.GetInt32(reader.GetOrdinal("IsArchived")) == 1
         };
     }
 
@@ -703,7 +783,8 @@ public class ClinicService
             ExpiryDate = reader.IsDBNull(reader.GetOrdinal("ExpiryDate")) ? "" : reader.GetDateTime(reader.GetOrdinal("ExpiryDate")).ToString("yyyy-MM-dd"),
             Supplier = reader.IsDBNull(reader.GetOrdinal("Supplier")) ? "" : reader.GetString(reader.GetOrdinal("Supplier")),
             StorageLocation = reader.IsDBNull(reader.GetOrdinal("StorageLocation")) ? "" : reader.GetString(reader.GetOrdinal("StorageLocation")),
-            LastUpdated = reader.GetDateTime(reader.GetOrdinal("LastUpdated"))
+            LastUpdated = reader.GetDateTime(reader.GetOrdinal("LastUpdated")),
+            IsArchived = HasColumn(reader, "IsArchived") && !reader.IsDBNull(reader.GetOrdinal("IsArchived")) && reader.GetInt32(reader.GetOrdinal("IsArchived")) == 1
         };
     }
 
@@ -730,6 +811,7 @@ public class ClinicService
             Disposition = reader.GetString(reader.GetOrdinal("Disposition")),
             AttendingNurse = reader.GetString(reader.GetOrdinal("AttendingNurse")),
             Remarks = reader.IsDBNull(reader.GetOrdinal("Remarks")) ? "" : reader.GetString(reader.GetOrdinal("Remarks")),
+            IsArchived = HasColumn(reader, "IsArchived") && !reader.IsDBNull(reader.GetOrdinal("IsArchived")) && reader.GetInt32(reader.GetOrdinal("IsArchived")) == 1
         };
 
         if (HasColumn(reader, "PatientName") && !reader.IsDBNull(reader.GetOrdinal("PatientName")))

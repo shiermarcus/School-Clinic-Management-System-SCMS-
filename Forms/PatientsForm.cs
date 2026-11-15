@@ -12,6 +12,7 @@ namespace SCMS_WinForms.Forms;
 public partial class PatientsForm : UserControl
 {
     private readonly ClinicService _service;
+    private bool _isArchivedView = false;
 
     public PatientsForm(ClinicService service)
     {
@@ -26,8 +27,33 @@ public partial class PatientsForm : UserControl
         AppColors.StyleGrid(gridPatients);
         gridPatients.DoubleClick += (s, e) => BtnEdit_Click(s, e);
         txtSearch.TextChanged += (s, e) => FilterData();
-        cmbTypeFilter.SelectedIndexChanged += (s, e) => FilterData();
+        cmbTypeFilter.SelectedIndexChanged += (s, e) =>
+        {
+            _isArchivedView = cmbTypeFilter.SelectedItem?.ToString() == "Archived";
+            UpdateButtonModes();
+            FilterData();
+        };
+
+        if (!cmbTypeFilter.Items.Contains("Archived"))
+            cmbTypeFilter.Items.Add("Archived");
+
         SetupColumns();
+    }
+
+    private void UpdateButtonModes()
+    {
+        if (_isArchivedView)
+        {
+            btnDelete.Text = "♻️ Restore";
+            btnDelete.BackColor = Color.FromArgb(37, 99, 235); // blue
+            btnEdit.Enabled = false;
+        }
+        else
+        {
+            btnDelete.Text = "📁 Archive";
+            btnDelete.BackColor = Color.FromArgb(220, 38, 38); // red
+            btnEdit.Enabled = true;
+        }
     }
 
     private void PnlGridCard_Paint(object? sender, PaintEventArgs e)
@@ -58,7 +84,7 @@ public partial class PatientsForm : UserControl
     {
         try
         {
-            var patients = _service.GetAllPatients();
+            var patients = _service.GetAllPatients(archivedOnly: false);
             ApplyListToGrid(patients);
         }
         catch (Exception ex)
@@ -71,13 +97,25 @@ public partial class PatientsForm : UserControl
     {
         string search = txtSearch.Text.Trim();
         string type = cmbTypeFilter.SelectedItem?.ToString() ?? "All Types";
+        bool archivedOnly = type == "Archived";
 
-        var list = _service.GetAllPatients(string.IsNullOrWhiteSpace(search) ? null : search);
-        if (type != "All Types")
+        try
         {
-            list = list.Where(p => string.Equals(p.PatientType, type, StringComparison.OrdinalIgnoreCase)).ToList();
+            var list = _service.GetAllPatients(
+                search: string.IsNullOrWhiteSpace(search) ? null : search,
+                archivedOnly: archivedOnly
+            );
+
+            if (!archivedOnly && type != "All Types")
+            {
+                list = list.Where(p => string.Equals(p.PatientType, type, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+            ApplyListToGrid(list);
         }
-        ApplyListToGrid(list);
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error filtering patients: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void ApplyListToGrid(System.Collections.Generic.List<Patient> list)
@@ -135,28 +173,60 @@ public partial class PatientsForm : UserControl
     private void BtnDelete_Click(object? sender, EventArgs e)
     {
         var selected = GetSelectedPatient();
-        if (selected == null)
+
+        // -- RESTORE mode --
+        if (_isArchivedView)
         {
-            MessageBox.Show("Please select a patient to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (selected == null)
+            {
+                MessageBox.Show("Please select an archived patient to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var res = MessageBox.Show(
+                $"Restore patient '{selected.FullName}' ({selected.PatientCode}) back to active records?",
+                "Confirm Restore",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (res == DialogResult.Yes)
+            {
+                try
+                {
+                    _service.RestorePatient(selected.Id);
+                    FilterData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Failed to restore patient: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
             return;
         }
 
-        var res = MessageBox.Show(
-            $"Are you sure you want to delete patient '{selected.FullName}' ({selected.PatientCode})?\n\nThis will also remove all their consultation records.",
-            "Confirm Delete",
+        // -- ARCHIVE mode --
+        if (selected == null)
+        {
+            MessageBox.Show("Please select a patient to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Archive patient '{selected.FullName}' ({selected.PatientCode})?\n\nThey will be hidden from active lists but can be restored later via the 'Archived' filter.",
+            "Confirm Archive",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning);
 
-        if (res == DialogResult.Yes)
+        if (confirm == DialogResult.Yes)
         {
             try
             {
-                _service.DeletePatient(selected.Id);
-                LoadPatients();
+                _service.ArchivePatient(selected.Id);
+                FilterData();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to delete patient: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Failed to archive patient: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

@@ -12,6 +12,7 @@ namespace SCMS_WinForms.Forms;
 public partial class InventoryForm : UserControl
 {
     private readonly ClinicService _service;
+    private bool _isArchivedView = false;
 
     public InventoryForm(ClinicService service)
     {
@@ -29,9 +30,37 @@ public partial class InventoryForm : UserControl
 
         txtSearch.TextChanged += (s, e) => FilterData();
         cmbCategoryFilter.SelectedIndexChanged += (s, e) => FilterData();
-        cmbStatusFilter.SelectedIndexChanged += (s, e) => FilterData();
+        cmbStatusFilter.SelectedIndexChanged += (s, e) =>
+        {
+            _isArchivedView = cmbStatusFilter.SelectedItem?.ToString() == "Archived";
+            UpdateButtonModes();
+            FilterData();
+        };
+
+        // Add "Archived" to the status dropdown
+        if (!cmbStatusFilter.Items.Contains("Archived"))
+            cmbStatusFilter.Items.Add("Archived");
 
         SetupColumns();
+    }
+
+    /// <summary>Switches Archive/Restore button and disables Edit/Restock when viewing archived records.</summary>
+    private void UpdateButtonModes()
+    {
+        if (_isArchivedView)
+        {
+            btnDelete.Text = "♻️ Restore";
+            btnDelete.BackColor = Color.FromArgb(37, 99, 235);   // blue
+            btnEdit.Enabled = false;
+            btnRestock.Enabled = false;
+        }
+        else
+        {
+            btnDelete.Text = "📁 Archive";
+            btnDelete.BackColor = Color.FromArgb(220, 38, 38);   // red
+            btnEdit.Enabled = true;
+            btnRestock.Enabled = true;
+        }
     }
 
     private void PnlGridCard_Paint(object? sender, PaintEventArgs e)
@@ -71,7 +100,12 @@ public partial class InventoryForm : UserControl
                 Color bgPill;
                 Color textPill;
 
-                if (status == "Out of Stock" || status == "Expired")
+                if (status == "Archived")
+                {
+                    bgPill = Color.FromArgb(226, 232, 240);
+                    textPill = Color.FromArgb(71, 85, 105);
+                }
+                else if (status == "Out of Stock" || status == "Expired")
                 {
                     bgPill = AppColors.DangerLight;
                     textPill = AppColors.DangerText;
@@ -110,7 +144,7 @@ public partial class InventoryForm : UserControl
     {
         try
         {
-            var meds = _service.GetAllMedicines();
+            var meds = _service.GetAllMedicines(archivedOnly: false);
             ApplyListToGrid(meds);
         }
         catch (Exception ex)
@@ -125,36 +159,46 @@ public partial class InventoryForm : UserControl
         string cat = cmbCategoryFilter.SelectedItem?.ToString() ?? "All Categories";
         string stat = cmbStatusFilter.SelectedItem?.ToString() ?? "All Status";
 
-        var list = _service.GetAllMedicines(string.IsNullOrWhiteSpace(search) ? null : search);
+        bool archivedOnly = stat == "Archived";
 
-        if (cat != "All Categories")
+        try
         {
-            list = list.Where(m => string.Equals(m.Category, cat, StringComparison.OrdinalIgnoreCase)).ToList();
-        }
+            var list = _service.GetAllMedicines(
+                search: string.IsNullOrWhiteSpace(search) ? null : search,
+                archivedOnly: archivedOnly
+            );
 
-        if (stat != "All Status")
-        {
-            list = list.Where(m =>
+            if (cat != "All Categories")
+                list = list.Where(m => string.Equals(m.Category, cat, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (!archivedOnly && stat != "All Status")
             {
-                bool hasExp = DateTime.TryParse(m.ExpiryDate, out var expDate);
-                bool isExp = hasExp && expDate.Date < DateTime.Today;
-                bool isNearExp = hasExp && !isExp && (expDate.Date - DateTime.Today).TotalDays <= 14;
-                bool isOut = m.CurrentStock <= 0;
-                bool isLow = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
-
-                return stat switch
+                list = list.Where(m =>
                 {
-                    "Out of Stock" => isOut,
-                    "Low Stock"    => isLow,
-                    "In Stock"     => !isOut && !isLow,
-                    "Expiring"     => isNearExp,
-                    "Expired"      => isExp,
-                    _              => true
-                };
-            }).ToList();
-        }
+                    bool hasExp = DateTime.TryParse(m.ExpiryDate, out var expDate);
+                    bool isExp = hasExp && expDate.Date < DateTime.Today;
+                    bool isNearExp = hasExp && !isExp && (expDate.Date - DateTime.Today).TotalDays <= 14;
+                    bool isOut = m.CurrentStock <= 0;
+                    bool isLow = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
 
-        ApplyListToGrid(list);
+                    return stat switch
+                    {
+                        "Out of Stock" => isOut,
+                        "Low Stock"    => isLow,
+                        "In Stock"     => !isOut && !isLow,
+                        "Expiring"     => isNearExp,
+                        "Expired"      => isExp,
+                        _              => true
+                    };
+                }).ToList();
+            }
+
+            ApplyListToGrid(list);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error filtering medicines: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void ApplyListToGrid(System.Collections.Generic.List<Medicine> list)
@@ -162,17 +206,25 @@ public partial class InventoryForm : UserControl
         gridMedicines.Rows.Clear();
         foreach (var m in list)
         {
-            string statusStr = "In Stock";
-            bool hasExpiry = DateTime.TryParse(m.ExpiryDate, out var exp);
-            bool isExpired  = hasExpiry && exp.Date < DateTime.Today;
-            bool isExpiring = hasExpiry && !isExpired && (exp.Date - DateTime.Today).TotalDays <= 14;
-            bool isOut  = m.CurrentStock <= 0;
-            bool isLow  = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
+            string statusStr;
+            if (m.IsArchived)
+            {
+                statusStr = "Archived";
+            }
+            else
+            {
+                statusStr = "In Stock";
+                bool hasExpiry = DateTime.TryParse(m.ExpiryDate, out var exp);
+                bool isExpired  = hasExpiry && exp.Date < DateTime.Today;
+                bool isExpiring = hasExpiry && !isExpired && (exp.Date - DateTime.Today).TotalDays <= 14;
+                bool isOut  = m.CurrentStock <= 0;
+                bool isLow  = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
 
-            if (isExpired)  statusStr = "Expired";
-            else if (isOut) statusStr = "Out of Stock";
-            else if (isExpiring) statusStr = "Expiring";
-            else if (isLow) statusStr = "Low Stock";
+                if (isExpired)       statusStr = "Expired";
+                else if (isOut)      statusStr = "Out of Stock";
+                else if (isExpiring) statusStr = "Expiring";
+                else if (isLow)      statusStr = "Low Stock";
+            }
 
             int idx = gridMedicines.Rows.Add(
                 m.Id,
@@ -241,28 +293,60 @@ public partial class InventoryForm : UserControl
     private void BtnDelete_Click(object? sender, EventArgs e)
     {
         var selected = GetSelectedMedicine();
-        if (selected == null)
+
+        // ── RESTORE mode ───────────────────────────────────────────────────────
+        if (_isArchivedView)
         {
-            MessageBox.Show("Please select a medicine to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (selected == null)
+            {
+                MessageBox.Show("Please select an archived medicine to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var res = MessageBox.Show(
+                $"Restore '{selected.BrandName}' ({selected.GenericName}) back to active inventory?",
+                "Confirm Restore",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (res == DialogResult.Yes)
+            {
+                try
+                {
+                    _service.RestoreMedicine(selected.Id);
+                    FilterData();   // stay in archived view, item disappears
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Failed to restore medicine: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
             return;
         }
 
-        var res = MessageBox.Show(
-            $"Are you sure you want to delete '{selected.BrandName}' ({selected.GenericName})?",
-            "Confirm Delete",
+        // ── ARCHIVE mode ────────────────────────────────────────────────────────
+        if (selected == null)
+        {
+            MessageBox.Show("Please select a medicine to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Archive '{selected.BrandName}' ({selected.GenericName})?\n\nIt will be hidden from the active inventory but can be restored later via the 'Archived' filter.",
+            "Confirm Archive",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning);
 
-        if (res == DialogResult.Yes)
+        if (confirm == DialogResult.Yes)
         {
             try
             {
-                _service.DeleteMedicine(selected.Id);
-                LoadMedicines();
+                _service.ArchiveMedicine(selected.Id);
+                FilterData();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to delete medicine: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Failed to archive medicine: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

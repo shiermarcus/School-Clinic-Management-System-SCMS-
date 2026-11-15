@@ -13,6 +13,7 @@ public partial class VisitsForm : UserControl
 {
     private readonly ClinicService _service;
     private readonly UserAccount? _currentUser;
+    private bool _isArchivedView = false;
 
     public VisitsForm(ClinicService service, UserAccount? currentUser = null)
     {
@@ -30,9 +31,33 @@ public partial class VisitsForm : UserControl
         gridVisits.CellPainting += GridVisits_CellPainting;
 
         txtSearch.TextChanged += (s, e) => FilterData();
-        cmbDispositionFilter.SelectedIndexChanged += (s, e) => FilterData();
+        cmbDispositionFilter.SelectedIndexChanged += (s, e) =>
+        {
+            _isArchivedView = cmbDispositionFilter.SelectedItem?.ToString() == "Archived";
+            UpdateButtonModes();
+            FilterData();
+        };
+
+        if (!cmbDispositionFilter.Items.Contains("Archived"))
+            cmbDispositionFilter.Items.Add("Archived");
 
         SetupColumns();
+    }
+
+    private void UpdateButtonModes()
+    {
+        if (_isArchivedView)
+        {
+            btnArchive.Text = "♻️ Restore";
+            btnArchive.BackColor = Color.FromArgb(37, 99, 235); // blue
+            btnUpdateStatus.Enabled = false;
+        }
+        else
+        {
+            btnArchive.Text = "📁 Archive";
+            btnArchive.BackColor = Color.FromArgb(220, 38, 38); // red
+            btnUpdateStatus.Enabled = true;
+        }
     }
 
     private void PnlGridCard_Paint(object? sender, PaintEventArgs e)
@@ -111,7 +136,7 @@ public partial class VisitsForm : UserControl
     {
         try
         {
-            var visits = _service.GetAllVisits();
+            var visits = _service.GetAllVisits(archivedOnly: false);
             ApplyListToGrid(visits);
         }
         catch (Exception ex)
@@ -125,13 +150,25 @@ public partial class VisitsForm : UserControl
         string search = txtSearch.Text.Trim();
         if (search.StartsWith("🔍")) search = search.Replace("🔍", "").Trim();
         string disp = cmbDispositionFilter.SelectedItem?.ToString() ?? "All Dispositions";
+        bool archivedOnly = disp == "Archived";
 
-        var list = _service.GetAllVisits(search: string.IsNullOrWhiteSpace(search) ? null : search);
-        if (disp != "All Dispositions")
+        try
         {
-            list = list.Where(v => string.Equals(v.Disposition, disp, StringComparison.OrdinalIgnoreCase)).ToList();
+            var list = _service.GetAllVisits(
+                search: string.IsNullOrWhiteSpace(search) ? null : search,
+                archivedOnly: archivedOnly
+            );
+
+            if (!archivedOnly && disp != "All Dispositions")
+            {
+                list = list.Where(v => string.Equals(v.Disposition, disp, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+            ApplyListToGrid(list);
         }
-        ApplyListToGrid(list);
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error filtering consultations: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void ApplyListToGrid(System.Collections.Generic.List<ClinicVisit> list)
@@ -203,5 +240,66 @@ public partial class VisitsForm : UserControl
         using var dlg = new ClinicSlipForm(selected, _service, _currentUser);
         dlg.ShowDialog();
         LoadVisits();
+    }
+
+    private void BtnArchive_Click(object? sender, EventArgs e)
+    {
+        var selected = GetSelectedVisit();
+
+        // -- RESTORE mode --
+        if (_isArchivedView)
+        {
+            if (selected == null)
+            {
+                MessageBox.Show("Please select an archived consultation visit to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var res = MessageBox.Show(
+                $"Restore consultation visit '{selected.VisitCode}' for {selected.PatientName} back to active records?",
+                "Confirm Restore",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (res == DialogResult.Yes)
+            {
+                try
+                {
+                    _service.RestoreVisit(selected.Id);
+                    FilterData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Failed to restore consultation visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            return;
+        }
+
+        // -- ARCHIVE mode --
+        if (selected == null)
+        {
+            MessageBox.Show("Please select a consultation visit to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Archive consultation visit '{selected.VisitCode}' ({selected.PatientName})?\n\nIt will be hidden from the active log but can be restored later via the 'Archived' filter.",
+            "Confirm Archive",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
+
+        if (confirm == DialogResult.Yes)
+        {
+            try
+            {
+                _service.ArchiveVisit(selected.Id);
+                FilterData();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to archive consultation visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 }

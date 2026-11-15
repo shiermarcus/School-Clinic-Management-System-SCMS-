@@ -18,6 +18,7 @@ public class Patient
     public string EmergencyContactRelation { get; set; } = "Parent";
     public string MedicalNotes { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public bool IsArchived { get; set; } = false;
 }
 
 public class Medicine
@@ -37,6 +38,7 @@ public class Medicine
     public string Supplier { get; set; } = string.Empty;
     public string StorageLocation { get; set; } = "Cabinet A";
     public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
+    public bool IsArchived { get; set; } = false;
 
     public string StockStatus
     {
@@ -124,6 +126,7 @@ public class ClinicVisit
     public string Disposition { get; set; } = "Returned to Class"; // Returned to Class, Bed Rest in Clinic, Sent Home, Referred to Hospital
     public string AttendingNurse { get; set; } = "Nurse Joyce Alcantara, RN";
     public string Remarks { get; set; } = string.Empty;
+    public bool IsArchived { get; set; } = false;
 }
 
 public class StockTransaction

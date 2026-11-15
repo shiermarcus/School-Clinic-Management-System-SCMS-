@@ -173,9 +173,9 @@ partial class InventoryForm
         btnDelete.Location = new System.Drawing.Point(4, 3);
         btnDelete.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnDelete.Name = "btnDelete";
-        btnDelete.Size = new System.Drawing.Size(95, 33);
+        btnDelete.Size = new System.Drawing.Size(100, 33);
         btnDelete.TabIndex = 0;
-        btnDelete.Text = "🗑️ Delete";
+        btnDelete.Text = "📁 Archive";
         btnDelete.UseMnemonic = false;
         btnDelete.UseVisualStyleBackColor = false;
         btnDelete.Click += BtnDelete_Click;

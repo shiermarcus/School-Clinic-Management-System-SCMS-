@@ -39,6 +39,7 @@ partial class VisitsForm
         btnNewVisit = new System.Windows.Forms.Button();
         btnUpdateStatus = new System.Windows.Forms.Button();
         btnSlip = new System.Windows.Forms.Button();
+        btnArchive = new System.Windows.Forms.Button();
         pnlGridCard = new System.Windows.Forms.Panel();
         gridVisits = new System.Windows.Forms.DataGridView();
         pnlHeader.SuspendLayout();
@@ -139,11 +140,12 @@ partial class VisitsForm
         pnlActionsRight.Controls.Add(btnNewVisit);
         pnlActionsRight.Controls.Add(btnUpdateStatus);
         pnlActionsRight.Controls.Add(btnSlip);
+        pnlActionsRight.Controls.Add(btnArchive);
         pnlActionsRight.Dock = System.Windows.Forms.DockStyle.Right;
         pnlActionsRight.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-        pnlActionsRight.Location = new System.Drawing.Point(509, 6);
+        pnlActionsRight.Location = new System.Drawing.Point(409, 6);
         pnlActionsRight.Name = "pnlActionsRight";
-        pnlActionsRight.Size = new System.Drawing.Size(435, 38);
+        pnlActionsRight.Size = new System.Drawing.Size(535, 38);
         pnlActionsRight.TabIndex = 2;
         pnlActionsRight.WrapContents = false;
         // 
@@ -200,6 +202,24 @@ partial class VisitsForm
         btnSlip.UseMnemonic = false;
         btnSlip.UseVisualStyleBackColor = false;
         btnSlip.Click += BtnSlip_Click;
+        // 
+        // btnArchive
+        // 
+        btnArchive.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
+        btnArchive.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnArchive.FlatAppearance.BorderSize = 0;
+        btnArchive.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnArchive.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnArchive.ForeColor = System.Drawing.Color.White;
+        btnArchive.Location = new System.Drawing.Point(441, 3);
+        btnArchive.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
+        btnArchive.Name = "btnArchive";
+        btnArchive.Size = new System.Drawing.Size(100, 33);
+        btnArchive.TabIndex = 3;
+        btnArchive.Text = "📁 Archive";
+        btnArchive.UseMnemonic = false;
+        btnArchive.UseVisualStyleBackColor = false;
+        btnArchive.Click += BtnArchive_Click;
         // 
         // pnlGridCard
         // 
@@ -259,6 +279,7 @@ partial class VisitsForm
     private System.Windows.Forms.Button btnNewVisit;
     private System.Windows.Forms.Button btnUpdateStatus;
     private System.Windows.Forms.Button btnSlip;
+    private System.Windows.Forms.Button btnArchive;
     private System.Windows.Forms.Panel pnlGridCard;
     private System.Windows.Forms.DataGridView gridVisits;
 }
