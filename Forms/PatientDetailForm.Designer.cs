@@ -135,7 +135,7 @@ partial class PatientDetailForm
         pnlFooter.Location = new System.Drawing.Point(0, 676);
         pnlFooter.Name = "pnlFooter";
         pnlFooter.Padding = new System.Windows.Forms.Padding(24, 12, 24, 12);
-        pnlFooter.Size = new System.Drawing.Size(724, 65);
+        pnlFooter.Size = new System.Drawing.Size(920, 65);
         pnlFooter.TabIndex = 1;
         pnlFooter.Paint += PnlFooter_Paint;
         // 
@@ -148,7 +148,7 @@ partial class PatientDetailForm
         btnSaveAndVisit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnSaveAndVisit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnSaveAndVisit.ForeColor = System.Drawing.Color.White;
-        btnSaveAndVisit.Location = new System.Drawing.Point(240, 13);
+        btnSaveAndVisit.Location = new System.Drawing.Point(436, 13);
         btnSaveAndVisit.Name = "btnSaveAndVisit";
         btnSaveAndVisit.Size = new System.Drawing.Size(195, 38);
         btnSaveAndVisit.TabIndex = 2;
@@ -166,7 +166,7 @@ partial class PatientDetailForm
         btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnSave.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnSave.ForeColor = System.Drawing.Color.White;
-        btnSave.Location = new System.Drawing.Point(444, 13);
+        btnSave.Location = new System.Drawing.Point(640, 13);
         btnSave.Name = "btnSave";
         btnSave.Size = new System.Drawing.Size(155, 38);
         btnSave.TabIndex = 0;
@@ -184,7 +184,7 @@ partial class PatientDetailForm
         btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnCancel.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         btnCancel.ForeColor = System.Drawing.Color.FromArgb(26, 10, 15);
-        btnCancel.Location = new System.Drawing.Point(609, 13);
+        btnCancel.Location = new System.Drawing.Point(805, 13);
         btnCancel.Name = "btnCancel";
         btnCancel.Size = new System.Drawing.Size(100, 38);
         btnCancel.TabIndex = 1;
@@ -204,7 +204,7 @@ partial class PatientDetailForm
         pnlBody.Location = new System.Drawing.Point(0, 70);
         pnlBody.Name = "pnlBody";
         pnlBody.Padding = new System.Windows.Forms.Padding(24, 20, 24, 25);
-        pnlBody.Size = new System.Drawing.Size(724, 606);
+        pnlBody.Size = new System.Drawing.Size(920, 606);
         pnlBody.TabIndex = 2;
         // 
         // card1
@@ -230,7 +230,7 @@ partial class PatientDetailForm
         card1.Location = new System.Drawing.Point(20, 15);
         card1.Name = "card1";
         card1.Padding = new System.Windows.Forms.Padding(15);
-        card1.Size = new System.Drawing.Size(670, 230);
+        card1.Size = new System.Drawing.Size(866, 230);
         card1.TabIndex = 0;
         card1.Paint += Card_Paint;
         // 
@@ -337,7 +337,7 @@ partial class PatientDetailForm
         });
         cmbGradeLevel.Location = new System.Drawing.Point(345, 118);
         cmbGradeLevel.Name = "cmbGradeLevel";
-        cmbGradeLevel.Size = new System.Drawing.Size(305, 24);
+        cmbGradeLevel.Size = new System.Drawing.Size(501, 24);
         cmbGradeLevel.TabIndex = 8;
         // 
         // lblSection
@@ -400,11 +400,12 @@ partial class PatientDetailForm
         numAge.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         numAge.Location = new System.Drawing.Point(345, 174);
         numAge.Maximum = new decimal(new int[] { 120, 0, 0, 0 });
-        numAge.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+        numAge.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
         numAge.Name = "numAge";
         numAge.Size = new System.Drawing.Size(120, 24);
         numAge.TabIndex = 14;
-        numAge.Value = new decimal(new int[] { 15, 0, 0, 0 });
+        numAge.Value = new decimal(new int[] { 0, 0, 0, 0 });
+        numAge.ValueChanged += NumAge_ValueChanged;
         // 
         // lblDob
         // 
@@ -424,8 +425,11 @@ partial class PatientDetailForm
         dtpDob.Format = System.Windows.Forms.DateTimePickerFormat.Short;
         dtpDob.Location = new System.Drawing.Point(480, 174);
         dtpDob.Name = "dtpDob";
-        dtpDob.Size = new System.Drawing.Size(170, 24);
+        dtpDob.ShowCheckBox = true;
+        dtpDob.Checked = false;
+        dtpDob.Size = new System.Drawing.Size(200, 24);
         dtpDob.TabIndex = 16;
+        dtpDob.ValueChanged += DtpDob_ValueChanged;
         // 
         // card2
         // 
@@ -440,7 +444,7 @@ partial class PatientDetailForm
         card2.Location = new System.Drawing.Point(20, 260);
         card2.Name = "card2";
         card2.Padding = new System.Windows.Forms.Padding(15);
-        card2.Size = new System.Drawing.Size(670, 255);
+        card2.Size = new System.Drawing.Size(866, 255);
         card2.TabIndex = 1;
         card2.Paint += Card_Paint;
         // 
@@ -496,7 +500,7 @@ partial class PatientDetailForm
         txtAllergies.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         txtAllergies.Location = new System.Drawing.Point(240, 62);
         txtAllergies.Name = "txtAllergies";
-        txtAllergies.Size = new System.Drawing.Size(410, 24);
+        txtAllergies.Size = new System.Drawing.Size(606, 24);
         txtAllergies.TabIndex = 4;
         txtAllergies.Text = "None";
         // 
@@ -519,7 +523,7 @@ partial class PatientDetailForm
         txtMedicalNotes.Multiline = true;
         txtMedicalNotes.Name = "txtMedicalNotes";
         txtMedicalNotes.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-        txtMedicalNotes.Size = new System.Drawing.Size(632, 120);
+        txtMedicalNotes.Size = new System.Drawing.Size(828, 120);
         txtMedicalNotes.TabIndex = 6;
         // 
         // card3
@@ -535,7 +539,7 @@ partial class PatientDetailForm
         card3.Location = new System.Drawing.Point(20, 530);
         card3.Name = "card3";
         card3.Padding = new System.Windows.Forms.Padding(15);
-        card3.Size = new System.Drawing.Size(670, 140);
+        card3.Size = new System.Drawing.Size(866, 140);
         card3.TabIndex = 2;
         card3.Paint += Card_Paint;
         // 
@@ -617,7 +621,7 @@ partial class PatientDetailForm
         AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
         BackColor = System.Drawing.Color.FromArgb(250, 248, 249);
-        ClientSize = new System.Drawing.Size(724, 741);
+        ClientSize = new System.Drawing.Size(920, 741);
         Controls.Add(pnlBody);
         Controls.Add(pnlFooter);
         Controls.Add(pnlHeader);

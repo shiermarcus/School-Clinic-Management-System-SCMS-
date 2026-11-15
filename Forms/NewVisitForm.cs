@@ -30,11 +30,16 @@ public partial class NewVisitForm : Form
 
     private void ConfigureRuntimeElements()
     {
+        // Attending Nurse — always auto-filled and locked
         txtNurse.Text = _nurseName;
         txtNurse.ReadOnly = true;
         txtNurse.BackColor = Color.FromArgb(241, 245, 249);
         txtNurse.TabStop = false;
-        txtTimeIn.Text = DateTime.Now.ToString("hh:mm tt");
+
+        // Time In — blank by default; only stamp if opened from a workflow context
+        txtTimeIn.Text = string.Empty;
+        txtTimeIn.PlaceholderText = "e.g. 09:30 AM";
+
         AppColors.ApplyAppIcon(this);
     }
 
@@ -72,13 +77,26 @@ public partial class NewVisitForm : Form
             Id = p.Id,
             DisplayName = $"{p.FullName} ({p.PatientCode} - {p.GradeLevel} {p.Section})"
         }).ToList();
+
+        // Suppress automatic selection of first item — bind via DataSource
+        cmbPatients.DataSource = null;
         cmbPatients.DataSource = patientItems;
 
         if (_preselectedPatientId.HasValue && patientItems.Any(p => p.Id == _preselectedPatientId.Value))
         {
+            // A specific patient was passed in (from "Record Visit" or "Register & Record Visit")
             cmbPatients.SelectedValue = _preselectedPatientId.Value;
+
+            // Auto-stamp Time In only when a patient is pre-selected (workflow context)
+            txtTimeIn.Text = DateTime.Now.ToString("hh:mm tt");
+        }
+        else
+        {
+            // No preselected patient — leave combo and time blank for manual entry
+            cmbPatients.SelectedIndex = -1;
         }
 
+        // Medicine dropdown
         var meds = _service.GetAllMedicines();
         var medItems = new System.Collections.Generic.List<object>();
         medItems.Add(new { Id = 0, DisplayName = "-- No Medicine Given --", Stock = 0 });
@@ -110,9 +128,10 @@ public partial class NewVisitForm : Form
 
     private void BtnSave_Click(object? sender, EventArgs e)
     {
-        if (cmbPatients.SelectedValue == null)
+        if (cmbPatients.SelectedValue == null || cmbPatients.SelectedIndex < 0)
         {
             MessageBox.Show("Please select a patient.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            cmbPatients.Focus();
             return;
         }
 
@@ -122,6 +141,10 @@ public partial class NewVisitForm : Form
             txtChiefComplaint.Focus();
             return;
         }
+
+        // Auto-stamp Time In if the user left it blank
+        if (string.IsNullOrWhiteSpace(txtTimeIn.Text))
+            txtTimeIn.Text = DateTime.Now.ToString("hh:mm tt");
 
         int patientId = (int)cmbPatients.SelectedValue;
         int? medId = null;

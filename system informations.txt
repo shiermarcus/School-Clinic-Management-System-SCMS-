@@ -6,8 +6,8 @@ NEED TO FIX
 
 
 
-BUGS FIXED AND UPDATES
-
+BUGS FIXED AND UPDAES
+    (11/16/26) - UX improvements
     (11/16/26) - Grade Level / Department changed into a dropdown menu that list every programs
     (11/16/26) - Staff cannot edit, delete, and add inventory management and reports.
     (11/16/26) - Combined Patient Registration and Initial Consultation into a single unified workflow.   

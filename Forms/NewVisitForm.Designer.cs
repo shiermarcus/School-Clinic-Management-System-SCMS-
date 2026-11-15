@@ -104,7 +104,7 @@ partial class NewVisitForm
         pnlHeader.Location = new System.Drawing.Point(0, 0);
         pnlHeader.Name = "pnlHeader";
         pnlHeader.Padding = new System.Windows.Forms.Padding(24, 12, 24, 12);
-        pnlHeader.Size = new System.Drawing.Size(744, 70);
+        pnlHeader.Size = new System.Drawing.Size(920, 70);
         pnlHeader.TabIndex = 0;
         // 
         // pnlIcon
@@ -149,7 +149,7 @@ partial class NewVisitForm
         pnlFooter.Location = new System.Drawing.Point(0, 736);
         pnlFooter.Name = "pnlFooter";
         pnlFooter.Padding = new System.Windows.Forms.Padding(24, 12, 24, 12);
-        pnlFooter.Size = new System.Drawing.Size(744, 65);
+        pnlFooter.Size = new System.Drawing.Size(920, 65);
         pnlFooter.TabIndex = 1;
         pnlFooter.Paint += PnlFooter_Paint;
         // 
@@ -162,7 +162,7 @@ partial class NewVisitForm
         btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnSave.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnSave.ForeColor = System.Drawing.Color.White;
-        btnSave.Location = new System.Drawing.Point(434, 13);
+        btnSave.Location = new System.Drawing.Point(610, 13);
         btnSave.Name = "btnSave";
         btnSave.Size = new System.Drawing.Size(185, 38);
         btnSave.TabIndex = 0;
@@ -180,7 +180,7 @@ partial class NewVisitForm
         btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnCancel.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         btnCancel.ForeColor = System.Drawing.Color.FromArgb(26, 10, 15);
-        btnCancel.Location = new System.Drawing.Point(629, 13);
+        btnCancel.Location = new System.Drawing.Point(805, 13);
         btnCancel.Name = "btnCancel";
         btnCancel.Size = new System.Drawing.Size(100, 38);
         btnCancel.TabIndex = 1;
@@ -202,7 +202,7 @@ partial class NewVisitForm
         pnlBody.Location = new System.Drawing.Point(0, 70);
         pnlBody.Name = "pnlBody";
         pnlBody.Padding = new System.Windows.Forms.Padding(24, 20, 24, 25);
-        pnlBody.Size = new System.Drawing.Size(744, 666);
+        pnlBody.Size = new System.Drawing.Size(920, 666);
         pnlBody.TabIndex = 2;
         // 
         // card1
@@ -219,7 +219,7 @@ partial class NewVisitForm
         card1.Location = new System.Drawing.Point(20, 15);
         card1.Name = "card1";
         card1.Padding = new System.Windows.Forms.Padding(15);
-        card1.Size = new System.Drawing.Size(685, 140);
+        card1.Size = new System.Drawing.Size(861, 140);
         card1.TabIndex = 0;
         card1.Paint += Card_Paint;
         // 
@@ -254,7 +254,7 @@ partial class NewVisitForm
         cmbPatients.FormattingEnabled = true;
         cmbPatients.Location = new System.Drawing.Point(18, 60);
         cmbPatients.Name = "cmbPatients";
-        cmbPatients.Size = new System.Drawing.Size(490, 24);
+        cmbPatients.Size = new System.Drawing.Size(666, 24);
         cmbPatients.TabIndex = 2;
         // 
         // btnNewPatientQuick
@@ -265,7 +265,7 @@ partial class NewVisitForm
         btnNewPatientQuick.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnNewPatientQuick.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
         btnNewPatientQuick.ForeColor = System.Drawing.Color.White;
-        btnNewPatientQuick.Location = new System.Drawing.Point(515, 59);
+        btnNewPatientQuick.Location = new System.Drawing.Point(691, 59);
         btnNewPatientQuick.Name = "btnNewPatientQuick";
         btnNewPatientQuick.Size = new System.Drawing.Size(150, 26);
         btnNewPatientQuick.TabIndex = 3;
@@ -331,7 +331,7 @@ partial class NewVisitForm
         card2.Location = new System.Drawing.Point(20, 170);
         card2.Name = "card2";
         card2.Padding = new System.Windows.Forms.Padding(15);
-        card2.Size = new System.Drawing.Size(685, 115);
+        card2.Size = new System.Drawing.Size(861, 115);
         card2.TabIndex = 1;
         card2.Paint += Card_Paint;
         // 
@@ -366,11 +366,11 @@ partial class NewVisitForm
         numTemp.Increment = new decimal(new int[] { 1, 0, 0, 65536 });
         numTemp.Location = new System.Drawing.Point(18, 60);
         numTemp.Maximum = new decimal(new int[] { 45, 0, 0, 0 });
-        numTemp.Minimum = new decimal(new int[] { 30, 0, 0, 0 });
+        numTemp.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
         numTemp.Name = "numTemp";
         numTemp.Size = new System.Drawing.Size(118, 24);
         numTemp.TabIndex = 2;
-        numTemp.Value = new decimal(new int[] { 366, 0, 0, 65536 });
+        numTemp.Value = new decimal(new int[] { 0, 0, 0, 0 });
         // 
         // lblBP
         // 
@@ -391,7 +391,7 @@ partial class NewVisitForm
         txtBP.Name = "txtBP";
         txtBP.Size = new System.Drawing.Size(118, 24);
         txtBP.TabIndex = 4;
-        txtBP.Text = "120/80";
+        txtBP.Text = "";
         // 
         // lblPulse
         // 
@@ -410,10 +410,11 @@ partial class NewVisitForm
         numPulse.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         numPulse.Location = new System.Drawing.Point(282, 60);
         numPulse.Maximum = new decimal(new int[] { 220, 0, 0, 0 });
+        numPulse.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
         numPulse.Name = "numPulse";
         numPulse.Size = new System.Drawing.Size(118, 24);
         numPulse.TabIndex = 6;
-        numPulse.Value = new decimal(new int[] { 75, 0, 0, 0 });
+        numPulse.Value = new decimal(new int[] { 0, 0, 0, 0 });
         // 
         // lblRR
         // 
@@ -432,10 +433,11 @@ partial class NewVisitForm
         numRR.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         numRR.Location = new System.Drawing.Point(414, 60);
         numRR.Maximum = new decimal(new int[] { 60, 0, 0, 0 });
+        numRR.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
         numRR.Name = "numRR";
         numRR.Size = new System.Drawing.Size(118, 24);
         numRR.TabIndex = 8;
-        numRR.Value = new decimal(new int[] { 18, 0, 0, 0 });
+        numRR.Value = new decimal(new int[] { 0, 0, 0, 0 });
         // 
         // lblO2
         // 
@@ -453,11 +455,12 @@ partial class NewVisitForm
         // 
         numO2.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         numO2.Location = new System.Drawing.Point(546, 60);
-        numO2.Minimum = new decimal(new int[] { 50, 0, 0, 0 });
+        numO2.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
+        numO2.Maximum = new decimal(new int[] { 100, 0, 0, 0 });
         numO2.Name = "numO2";
         numO2.Size = new System.Drawing.Size(118, 24);
         numO2.TabIndex = 10;
-        numO2.Value = new decimal(new int[] { 98, 0, 0, 0 });
+        numO2.Value = new decimal(new int[] { 0, 0, 0, 0 });
         // 
         // card3
         // 
@@ -472,7 +475,7 @@ partial class NewVisitForm
         card3.Location = new System.Drawing.Point(20, 300);
         card3.Name = "card3";
         card3.Padding = new System.Windows.Forms.Padding(15);
-        card3.Size = new System.Drawing.Size(685, 310);
+        card3.Size = new System.Drawing.Size(861, 310);
         card3.TabIndex = 2;
         card3.Paint += Card_Paint;
         // 
@@ -505,7 +508,7 @@ partial class NewVisitForm
         txtChiefComplaint.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         txtChiefComplaint.Location = new System.Drawing.Point(18, 60);
         txtChiefComplaint.Name = "txtChiefComplaint";
-        txtChiefComplaint.Size = new System.Drawing.Size(648, 24);
+        txtChiefComplaint.Size = new System.Drawing.Size(824, 24);
         txtChiefComplaint.TabIndex = 2;
         // 
         // lblPhysicalAssessment
@@ -527,7 +530,7 @@ partial class NewVisitForm
         txtPhysicalAssessment.Multiline = true;
         txtPhysicalAssessment.Name = "txtPhysicalAssessment";
         txtPhysicalAssessment.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-        txtPhysicalAssessment.Size = new System.Drawing.Size(648, 80);
+        txtPhysicalAssessment.Size = new System.Drawing.Size(824, 80);
         txtPhysicalAssessment.TabIndex = 4;
         // 
         // lblTreatment
@@ -549,7 +552,7 @@ partial class NewVisitForm
         txtTreatment.Multiline = true;
         txtTreatment.Name = "txtTreatment";
         txtTreatment.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-        txtTreatment.Size = new System.Drawing.Size(648, 80);
+        txtTreatment.Size = new System.Drawing.Size(824, 80);
         txtTreatment.TabIndex = 6;
         // 
         // card4
@@ -563,7 +566,7 @@ partial class NewVisitForm
         card4.Location = new System.Drawing.Point(20, 625);
         card4.Name = "card4";
         card4.Padding = new System.Windows.Forms.Padding(15);
-        card4.Size = new System.Drawing.Size(685, 115);
+        card4.Size = new System.Drawing.Size(861, 115);
         card4.TabIndex = 3;
         card4.Paint += Card_Paint;
         // 
@@ -598,7 +601,7 @@ partial class NewVisitForm
         cmbMedicine.FormattingEnabled = true;
         cmbMedicine.Location = new System.Drawing.Point(18, 60);
         cmbMedicine.Name = "cmbMedicine";
-        cmbMedicine.Size = new System.Drawing.Size(445, 24);
+        cmbMedicine.Size = new System.Drawing.Size(621, 24);
         cmbMedicine.TabIndex = 2;
         // 
         // lblMedQty
@@ -606,7 +609,7 @@ partial class NewVisitForm
         lblMedQty.AutoSize = true;
         lblMedQty.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         lblMedQty.ForeColor = System.Drawing.Color.FromArgb(26, 10, 15);
-        lblMedQty.Location = new System.Drawing.Point(480, 40);
+        lblMedQty.Location = new System.Drawing.Point(656, 40);
         lblMedQty.Name = "lblMedQty";
         lblMedQty.Size = new System.Drawing.Size(127, 17);
         lblMedQty.TabIndex = 3;
@@ -616,7 +619,7 @@ partial class NewVisitForm
         // numMedQty
         // 
         numMedQty.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-        numMedQty.Location = new System.Drawing.Point(480, 60);
+        numMedQty.Location = new System.Drawing.Point(656, 60);
         numMedQty.Name = "numMedQty";
         numMedQty.Size = new System.Drawing.Size(185, 24);
         numMedQty.TabIndex = 4;
@@ -634,7 +637,7 @@ partial class NewVisitForm
         card5.Location = new System.Drawing.Point(20, 755);
         card5.Name = "card5";
         card5.Padding = new System.Windows.Forms.Padding(15);
-        card5.Size = new System.Drawing.Size(685, 160);
+        card5.Size = new System.Drawing.Size(861, 160);
         card5.TabIndex = 4;
         card5.Paint += Card_Paint;
         // 
@@ -670,7 +673,7 @@ partial class NewVisitForm
         cmbDisposition.Items.AddRange(new object[] { "Returned to Class", "Sent Home", "Resting in Clinic", "Referred to Hospital", "Observation" });
         cmbDisposition.Location = new System.Drawing.Point(18, 60);
         cmbDisposition.Name = "cmbDisposition";
-        cmbDisposition.Size = new System.Drawing.Size(305, 24);
+        cmbDisposition.Size = new System.Drawing.Size(481, 24);
         cmbDisposition.TabIndex = 2;
         // 
         // lblNurse
@@ -678,7 +681,7 @@ partial class NewVisitForm
         lblNurse.AutoSize = true;
         lblNurse.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         lblNurse.ForeColor = System.Drawing.Color.FromArgb(26, 10, 15);
-        lblNurse.Location = new System.Drawing.Point(345, 40);
+        lblNurse.Location = new System.Drawing.Point(521, 40);
         lblNurse.Name = "lblNurse";
         lblNurse.Size = new System.Drawing.Size(120, 17);
         lblNurse.TabIndex = 3;
@@ -689,7 +692,7 @@ partial class NewVisitForm
         // 
         txtNurse.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
         txtNurse.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-        txtNurse.Location = new System.Drawing.Point(345, 60);
+        txtNurse.Location = new System.Drawing.Point(521, 60);
         txtNurse.Name = "txtNurse";
         txtNurse.ReadOnly = true;
         txtNurse.Size = new System.Drawing.Size(321, 24);
@@ -713,7 +716,7 @@ partial class NewVisitForm
         txtRemarks.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         txtRemarks.Location = new System.Drawing.Point(18, 116);
         txtRemarks.Name = "txtRemarks";
-        txtRemarks.Size = new System.Drawing.Size(648, 24);
+        txtRemarks.Size = new System.Drawing.Size(824, 24);
         txtRemarks.TabIndex = 6;
         // 
         // NewVisitForm
@@ -721,7 +724,7 @@ partial class NewVisitForm
         AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
         BackColor = System.Drawing.Color.FromArgb(250, 248, 249);
-        ClientSize = new System.Drawing.Size(744, 801);
+        ClientSize = new System.Drawing.Size(920, 801);
         Controls.Add(pnlBody);
         Controls.Add(pnlFooter);
         Controls.Add(pnlHeader);

@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 using SCMS_WinForms.Helpers;
 using SCMS_WinForms.Models;
@@ -12,14 +13,17 @@ public partial class PatientDetailForm : Form
 {
     private readonly ClinicService? _service;
     private readonly Patient? _existingPatient;
-    private bool _isUpdatingDate;
+
+    // Prevents infinite loops between Age <-> DOB sync
+    private bool _isSyncing;
+
+    // Tracks whether the user has explicitly set an age (so we don't treat "0" as "not entered" on edit)
+    private bool _ageHasBeenSet;
 
     public Patient? SavedPatient { get; private set; }
     public bool RecordVisitRequested { get; private set; }
 
-    public PatientDetailForm() : this(null!, null)
-    {
-    }
+    public PatientDetailForm() : this(null!, null) { }
 
     public PatientDetailForm(ClinicService service, Patient? existing = null)
     {
@@ -41,6 +45,17 @@ public partial class PatientDetailForm : Form
         lblSub.Text = isEdit ? "Update personal details, academic program, medical history, and emergency contacts" : "Create a medical record file for a student, faculty member, or staff";
         btnSave.Text = isEdit ? "💾 Update Patient" : "💾 Register Patient";
         btnSaveAndVisit.Visible = !isEdit;
+
+        // --- Blank initial state for NEW patient ---
+        if (!isEdit)
+        {
+            _isSyncing = true;
+            numAge.Minimum = 0;
+            numAge.Value = 0;        // Blank appearance (shows "0" but treated as unset)
+            dtpDob.ShowCheckBox = true;
+            dtpDob.Checked = false;  // Hides/blanks the date
+            _isSyncing = false;
+        }
 
         AppColors.ApplyAppIcon(this);
     }
@@ -71,140 +86,185 @@ public partial class PatientDetailForm : Form
 
     private void LoadData()
     {
-        if (_existingPatient != null)
+        if (_existingPatient == null) return;
+
+        txtFullName.Text = _existingPatient.FullName;
+        txtPatientCode.Text = _existingPatient.PatientCode;
+        cmbPatientType.SelectedItem = _existingPatient.PatientType;
+
+        // Program / GradeLevel
+        if (cmbGradeLevel.Items.Contains(_existingPatient.GradeLevel))
         {
-            txtFullName.Text = _existingPatient.FullName;
-            txtPatientCode.Text = _existingPatient.PatientCode;
-            cmbPatientType.SelectedItem = _existingPatient.PatientType;
-            if (cmbGradeLevel.Items.Contains(_existingPatient.GradeLevel))
+            cmbGradeLevel.SelectedItem = _existingPatient.GradeLevel;
+        }
+        else
+        {
+            var match = cmbGradeLevel.Items.Cast<string>().FirstOrDefault(i =>
+                i.IndexOf(_existingPatient.GradeLevel, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                _existingPatient.GradeLevel.IndexOf(i, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (match != null)
+                cmbGradeLevel.SelectedItem = match;
+            else
             {
+                cmbGradeLevel.Items.Add(_existingPatient.GradeLevel);
                 cmbGradeLevel.SelectedItem = _existingPatient.GradeLevel;
+            }
+        }
+
+        txtSection.Text = _existingPatient.Section;
+        cmbGender.SelectedItem = _existingPatient.Gender;
+
+        // Load age & DOB — suppress sync during load
+        _isSyncing = true;
+        try
+        {
+            int existingAge = Math.Max(0, _existingPatient.Age);
+            numAge.Minimum = 0;
+            numAge.Value = existingAge;
+            _ageHasBeenSet = existingAge > 0;
+
+            if (DateTime.TryParse(_existingPatient.DateOfBirth, out var dob))
+            {
+                dtpDob.ShowCheckBox = true;
+                dtpDob.Value = dob;
+                dtpDob.Checked = true;
             }
             else
             {
-                // Try fuzzy/acronym match (e.g. "BSIT", "SCS - BSIT")
-                var match = cmbGradeLevel.Items.Cast<string>().FirstOrDefault(i =>
-                    i.IndexOf(_existingPatient.GradeLevel, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    _existingPatient.GradeLevel.IndexOf(i, StringComparison.OrdinalIgnoreCase) >= 0);
-                if (match != null)
-                {
-                    cmbGradeLevel.SelectedItem = match;
-                }
-                else if (cmbGradeLevel.Items.Count > 0)
-                {
-                    cmbGradeLevel.Items.Add(_existingPatient.GradeLevel);
-                    cmbGradeLevel.SelectedItem = _existingPatient.GradeLevel;
-                }
+                dtpDob.ShowCheckBox = true;
+                dtpDob.Checked = false;
             }
-            txtSection.Text = _existingPatient.Section;
-            cmbGender.SelectedItem = _existingPatient.Gender;
-            numAge.Value = Math.Max(1, _existingPatient.Age);
-            if (DateTime.TryParse(_existingPatient.DateOfBirth, out var dob))
-                dtpDob.Value = dob;
-            cmbBloodType.SelectedItem = _existingPatient.BloodType;
-            txtAllergies.Text = _existingPatient.KnownAllergies;
-            txtMedicalNotes.Text = _existingPatient.MedicalNotes;
-            txtContactName.Text = _existingPatient.EmergencyContactName;
-            txtContactPhone.Text = _existingPatient.EmergencyContactPhone;
-            txtContactRelation.Text = _existingPatient.EmergencyContactRelation;
         }
+        finally
+        {
+            _isSyncing = false;
+        }
+
+        cmbBloodType.SelectedItem = _existingPatient.BloodType;
+        txtAllergies.Text = _existingPatient.KnownAllergies;
+        txtMedicalNotes.Text = _existingPatient.MedicalNotes;
+        txtContactName.Text = _existingPatient.EmergencyContactName;
+        txtContactPhone.Text = _existingPatient.EmergencyContactPhone;
+        txtContactRelation.Text = _existingPatient.EmergencyContactRelation;
     }
 
+    // DOB picker changed → update Age
     private void DtpDob_ValueChanged(object? sender, EventArgs e)
     {
-        if (_isUpdatingDate) return;
+        if (_isSyncing) return;
+        if (!dtpDob.Checked) return;   // User unchecked/blanked the date
 
+        _isSyncing = true;
         try
         {
-            _isUpdatingDate = true;
-            var birthDate = dtpDob.Value;
+            var birthDate = dtpDob.Value.Date;
             var today = DateTime.Today;
-            int calculatedAge = today.Year - birthDate.Year;
-            if (birthDate.Date > today.AddYears(-calculatedAge))
-            {
-                calculatedAge--;
-            }
+            int age = today.Year - birthDate.Year;
+            if (birthDate > today.AddYears(-age)) age--;   // Birthday not yet this year
 
-            calculatedAge = Math.Clamp(calculatedAge, (int)numAge.Minimum, (int)numAge.Maximum);
-            numAge.Value = calculatedAge;
+            age = Math.Clamp(age, 0, (int)numAge.Maximum);
+            numAge.Value = age;
+            _ageHasBeenSet = true;
         }
         finally
         {
-            _isUpdatingDate = false;
+            _isSyncing = false;
         }
     }
 
+    // Age spinner changed → update DOB year
     private void NumAge_ValueChanged(object? sender, EventArgs e)
     {
-        if (_isUpdatingDate) return;
+        if (_isSyncing) return;
 
+        int age = (int)numAge.Value;
+        if (age <= 0) return;   // Treat 0 as "not yet entered"
+
+        _isSyncing = true;
         try
         {
-            _isUpdatingDate = true;
-            int targetAge = (int)numAge.Value;
-            int currentYear = DateTime.Today.Year;
-            int calculatedBirthYear = currentYear - targetAge;
+            int birthYear = DateTime.Today.Year - age;
 
-            int day = Math.Min(dtpDob.Value.Day, DateTime.DaysInMonth(calculatedBirthYear, dtpDob.Value.Month));
-            var newDate = new DateTime(calculatedBirthYear, dtpDob.Value.Month, day);
+            // Keep existing month/day if DTP is checked; otherwise default to Jan 1
+            int month = dtpDob.Checked ? dtpDob.Value.Month : 1;
+            int day   = dtpDob.Checked ? dtpDob.Value.Day   : 1;
 
-            if (newDate > dtpDob.MaxDate) newDate = dtpDob.MaxDate;
-            if (newDate < dtpDob.MinDate) newDate = dtpDob.MinDate;
+            // Clamp day for leap-year edge case (e.g. Feb 29 in non-leap year)
+            day = Math.Min(day, DateTime.DaysInMonth(birthYear, month));
 
-            dtpDob.Value = newDate;
+            var newDate = new DateTime(birthYear, month, day);
+            newDate = DateTime.SpecifyKind(
+                new DateTime(
+                    Math.Clamp(newDate.Year,  dtpDob.MinDate.Year, dtpDob.MaxDate.Year),
+                    newDate.Month,
+                    newDate.Day),
+                DateTimeKind.Local);
+
+            dtpDob.ShowCheckBox = true;
+            dtpDob.Value   = newDate;
+            dtpDob.Checked = true;
+            _ageHasBeenSet = true;
         }
         finally
         {
-            _isUpdatingDate = false;
+            _isSyncing = false;
         }
+    }
+
+    // --- Helper: collect patient fields from UI ---
+    private Patient CollectPatientData()
+    {
+        var patient = _existingPatient ?? new Patient();
+        patient.FullName      = txtFullName.Text.Trim();
+        patient.PatientCode   = txtPatientCode.Text.Trim();
+        patient.PatientType   = cmbPatientType.SelectedItem?.ToString() ?? "Student";
+        patient.GradeLevel    = cmbGradeLevel.Text.Trim();
+        patient.Section       = txtSection.Text.Trim();
+        patient.Gender        = cmbGender.SelectedItem?.ToString() ?? "Female";
+        patient.Age           = (int)numAge.Value;
+        patient.DateOfBirth   = dtpDob.Checked ? dtpDob.Value.ToString("yyyy-MM-dd") : string.Empty;
+        patient.BloodType     = cmbBloodType.SelectedItem?.ToString() ?? "Unknown";
+        patient.KnownAllergies       = string.IsNullOrWhiteSpace(txtAllergies.Text) ? "None" : txtAllergies.Text.Trim();
+        patient.MedicalNotes         = txtMedicalNotes.Text.Trim();
+        patient.EmergencyContactName     = txtContactName.Text.Trim();
+        patient.EmergencyContactPhone    = txtContactPhone.Text.Trim();
+        patient.EmergencyContactRelation = txtContactRelation.Text.Trim();
+        return patient;
+    }
+
+    // --- Validation ---
+    private bool ValidateInputs()
+    {
+        if (string.IsNullOrWhiteSpace(txtFullName.Text))
+        {
+            MessageBox.Show("Please enter the patient's full name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtFullName.Focus();
+            return false;
+        }
+        if (string.IsNullOrWhiteSpace(txtPatientCode.Text))
+        {
+            MessageBox.Show("Please enter the patient code or ID.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtPatientCode.Focus();
+            return false;
+        }
+        return true;
     }
 
     private void BtnSave_Click(object? sender, EventArgs e)
     {
         if (_service == null) return;
-
-        if (string.IsNullOrWhiteSpace(txtFullName.Text))
-        {
-            MessageBox.Show("Please enter the patient's full name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            txtFullName.Focus();
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(txtPatientCode.Text))
-        {
-            MessageBox.Show("Please enter the patient code or ID.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            txtPatientCode.Focus();
-            return;
-        }
-
-        var patient = _existingPatient ?? new Patient();
-        patient.FullName = txtFullName.Text.Trim();
-        patient.PatientCode = txtPatientCode.Text.Trim();
-        patient.PatientType = cmbPatientType.SelectedItem?.ToString() ?? "Student";
-        patient.GradeLevel = cmbGradeLevel.Text.Trim();
-        patient.Section = txtSection.Text.Trim();
-        patient.Gender = cmbGender.SelectedItem?.ToString() ?? "Female";
-        patient.Age = (int)numAge.Value;
-        patient.DateOfBirth = dtpDob.Value.ToString("yyyy-MM-dd");
-        patient.BloodType = cmbBloodType.SelectedItem?.ToString() ?? "Unknown";
-        patient.KnownAllergies = string.IsNullOrWhiteSpace(txtAllergies.Text) ? "None" : txtAllergies.Text.Trim();
-        patient.MedicalNotes = txtMedicalNotes.Text.Trim();
-        patient.EmergencyContactName = txtContactName.Text.Trim();
-        patient.EmergencyContactPhone = txtContactPhone.Text.Trim();
-        patient.EmergencyContactRelation = txtContactRelation.Text.Trim();
+        if (!ValidateInputs()) return;
 
         try
         {
+            var patient = CollectPatientData();
             if (_existingPatient == null)
-            {
                 SavedPatient = _service.CreatePatient(patient);
-            }
             else
             {
                 _service.UpdatePatient(patient);
                 SavedPatient = patient;
             }
-
             this.DialogResult = DialogResult.OK;
             this.Close();
         }
@@ -217,40 +277,11 @@ public partial class PatientDetailForm : Form
     private void BtnSaveAndVisit_Click(object? sender, EventArgs e)
     {
         if (_service == null) return;
-
-        if (string.IsNullOrWhiteSpace(txtFullName.Text))
-        {
-            MessageBox.Show("Please enter the patient's full name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            txtFullName.Focus();
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(txtPatientCode.Text))
-        {
-            MessageBox.Show("Please enter the patient code or ID.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            txtPatientCode.Focus();
-            return;
-        }
-
-        var patient = _existingPatient ?? new Patient();
-        patient.FullName = txtFullName.Text.Trim();
-        patient.PatientCode = txtPatientCode.Text.Trim();
-        patient.PatientType = cmbPatientType.SelectedItem?.ToString() ?? "Student";
-        patient.GradeLevel = cmbGradeLevel.Text.Trim();
-        patient.Section = txtSection.Text.Trim();
-        patient.Gender = cmbGender.SelectedItem?.ToString() ?? "Female";
-        patient.Age = (int)numAge.Value;
-        patient.DateOfBirth = dtpDob.Value.ToString("yyyy-MM-dd");
-        patient.BloodType = cmbBloodType.SelectedItem?.ToString() ?? "Unknown";
-        patient.KnownAllergies = string.IsNullOrWhiteSpace(txtAllergies.Text) ? "None" : txtAllergies.Text.Trim();
-        patient.MedicalNotes = txtMedicalNotes.Text.Trim();
-        patient.EmergencyContactName = txtContactName.Text.Trim();
-        patient.EmergencyContactPhone = txtContactPhone.Text.Trim();
-        patient.EmergencyContactRelation = txtContactRelation.Text.Trim();
+        if (!ValidateInputs()) return;
 
         try
         {
-            SavedPatient = _service.CreatePatient(patient);
+            SavedPatient = _service.CreatePatient(CollectPatientData());
             RecordVisitRequested = true;
             this.DialogResult = DialogResult.OK;
             this.Close();
@@ -261,8 +292,5 @@ public partial class PatientDetailForm : Form
         }
     }
 
-    private void BtnCancel_Click(object? sender, EventArgs e)
-    {
-        this.Close();
-    }
+    private void BtnCancel_Click(object? sender, EventArgs e) => this.Close();
 }
