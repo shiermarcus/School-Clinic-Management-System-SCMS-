@@ -47,12 +47,14 @@ public partial class PatientsForm : UserControl
             btnDelete.Text = "♻️ Restore";
             btnDelete.BackColor = Color.FromArgb(37, 99, 235); // blue
             btnEdit.Enabled = false;
+            btnRecordVisit.Enabled = false;
         }
         else
         {
             btnDelete.Text = "📁 Archive";
             btnDelete.BackColor = Color.FromArgb(220, 38, 38); // red
             btnEdit.Enabled = true;
+            btnRecordVisit.Enabled = true;
         }
     }
 
@@ -151,6 +153,12 @@ public partial class PatientsForm : UserControl
         if (dlg.ShowDialog() == DialogResult.OK)
         {
             LoadPatients();
+
+            if (dlg.RecordVisitRequested && dlg.SavedPatient != null)
+            {
+                using var visitDlg = new NewVisitForm(_service, ClinicSession.CurrentUser, dlg.SavedPatient.Id);
+                visitDlg.ShowDialog();
+            }
         }
     }
 
@@ -168,6 +176,19 @@ public partial class PatientsForm : UserControl
         {
             LoadPatients();
         }
+    }
+
+    private void BtnRecordVisit_Click(object? sender, EventArgs e)
+    {
+        var selected = GetSelectedPatient();
+        if (selected == null)
+        {
+            MessageBox.Show("Please select a patient from the list to record a visit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var dlg = new NewVisitForm(_service, ClinicSession.CurrentUser, selected.Id);
+        dlg.ShowDialog();
     }
 
     private void BtnDelete_Click(object? sender, EventArgs e)

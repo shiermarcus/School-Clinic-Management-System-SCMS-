@@ -81,7 +81,18 @@ public partial class DashboardControl : UserControl
         {
             if (_service == null) return;
             using var dlg = new PatientDetailForm(_service);
-            if (dlg.ShowDialog() == DialogResult.OK) LoadDashboard();
+            if (dlg.ShowDialog() == DialogResult.OK)
+            {
+                LoadDashboard();
+                if (dlg.RecordVisitRequested && dlg.SavedPatient != null)
+                {
+                    using var visitDlg = new NewVisitForm(_service, _currentUser, dlg.SavedPatient.Id);
+                    if (visitDlg.ShowDialog() == DialogResult.OK)
+                    {
+                        LoadDashboard();
+                    }
+                }
+            }
         };
 
         btnRestock.Click += (s, e) => _navigateCallback?.Invoke("Inventory");

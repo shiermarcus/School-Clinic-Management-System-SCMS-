@@ -1,15 +1,16 @@
 NEED TO FIX
-    1. Only archive the items/records instead of deleting in inventory management. 
-    2. Sorted based on its Medicine Category (Example: Tablets, Capsule, Solution, Remedy, First Aid, etc.).
-    3. Users should not be able to access the records of another users and workers.
+    3. Users should not be able to access the records of another users and workers (exceptAdmin).
     4. Only Doctor and Nurses can diagnose, give medicine, and update patient record. 
-    5. When I register a new patient I can also diagnose the patient right away. (Change this)
+    Combine Patient Registration and Initial Consultation into a single unified workflow.
     6. Staff cannot edit, delete, and add inventory management and reports.
-    7. Application need to optimize it doesnt load right away whenever I go to different forms.
+    7. Application need to optimize it doesnt load right away whenever I go to different forms.    
+
 
 
 BUGS FIXED AND UPDATES
-    
+    (11/16/26) - Combined Patient Registration and Initial Consultation into a single unified workflow.   
+    (11/16/26) - Sorted based on its Medicine Category (Example: Tablets, Capsule, Solution, Remedy, First Aid, etc.).
+    (11/16/26) - Fixed an issue where the Status was not updated when the medicine was archived.
     (11/4/26) - Fixed an issue where the status would not update when the expiration date was modified.    
     (9/24/26) - Fixed an issue where the status would not update when the expiration date was modified.
     (9/24/26) - Added a dashboard expiration alert (triggers 14 days before expiration).

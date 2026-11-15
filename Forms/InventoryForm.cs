@@ -24,9 +24,20 @@ public partial class InventoryForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        SetupColumns();
+
         AppColors.StyleGrid(gridMedicines);
         gridMedicines.DoubleClick += (s, e) => BtnEdit_Click(s, e);
         gridMedicines.CellPainting += GridMedicines_CellPainting;
+
+        // Add "Archived" to the status dropdown
+        if (!cmbStatusFilter.Items.Contains("Archived"))
+            cmbStatusFilter.Items.Add("Archived");
+
+        if (cmbCategoryFilter.SelectedIndex < 0)
+            cmbCategoryFilter.SelectedIndex = 0;
+        if (cmbStatusFilter.SelectedIndex < 0)
+            cmbStatusFilter.SelectedIndex = 0;
 
         txtSearch.TextChanged += (s, e) => FilterData();
         cmbCategoryFilter.SelectedIndexChanged += (s, e) => FilterData();
@@ -36,12 +47,6 @@ public partial class InventoryForm : UserControl
             UpdateButtonModes();
             FilterData();
         };
-
-        // Add "Archived" to the status dropdown
-        if (!cmbStatusFilter.Items.Contains("Archived"))
-            cmbStatusFilter.Items.Add("Archived");
-
-        SetupColumns();
     }
 
     /// <summary>Switches Archive/Restore button and disables Edit/Restock when viewing archived records.</summary>
@@ -164,12 +169,10 @@ public partial class InventoryForm : UserControl
         try
         {
             var list = _service.GetAllMedicines(
+                category: cat == "All Categories" ? null : cat,
                 search: string.IsNullOrWhiteSpace(search) ? null : search,
                 archivedOnly: archivedOnly
             );
-
-            if (cat != "All Categories")
-                list = list.Where(m => string.Equals(m.Category, cat, StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (!archivedOnly && stat != "All Status")
             {

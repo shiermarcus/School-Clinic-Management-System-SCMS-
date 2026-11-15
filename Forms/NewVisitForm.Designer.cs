@@ -40,6 +40,7 @@ partial class NewVisitForm
         lblSec1 = new System.Windows.Forms.Label();
         lblSelectPatient = new System.Windows.Forms.Label();
         cmbPatients = new System.Windows.Forms.ComboBox();
+        btnNewPatientQuick = new System.Windows.Forms.Button();
         lblTimeIn = new System.Windows.Forms.Label();
         txtTimeIn = new System.Windows.Forms.TextBox();
         lblTimeOut = new System.Windows.Forms.Label();
@@ -210,6 +211,7 @@ partial class NewVisitForm
         card1.Controls.Add(lblSec1);
         card1.Controls.Add(lblSelectPatient);
         card1.Controls.Add(cmbPatients);
+        card1.Controls.Add(btnNewPatientQuick);
         card1.Controls.Add(lblTimeIn);
         card1.Controls.Add(txtTimeIn);
         card1.Controls.Add(lblTimeOut);
@@ -252,8 +254,25 @@ partial class NewVisitForm
         cmbPatients.FormattingEnabled = true;
         cmbPatients.Location = new System.Drawing.Point(18, 60);
         cmbPatients.Name = "cmbPatients";
-        cmbPatients.Size = new System.Drawing.Size(648, 24);
+        cmbPatients.Size = new System.Drawing.Size(490, 24);
         cmbPatients.TabIndex = 2;
+        // 
+        // btnNewPatientQuick
+        // 
+        btnNewPatientQuick.BackColor = System.Drawing.Color.FromArgb(136, 14, 30);
+        btnNewPatientQuick.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnNewPatientQuick.FlatAppearance.BorderSize = 0;
+        btnNewPatientQuick.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnNewPatientQuick.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+        btnNewPatientQuick.ForeColor = System.Drawing.Color.White;
+        btnNewPatientQuick.Location = new System.Drawing.Point(515, 59);
+        btnNewPatientQuick.Name = "btnNewPatientQuick";
+        btnNewPatientQuick.Size = new System.Drawing.Size(150, 26);
+        btnNewPatientQuick.TabIndex = 3;
+        btnNewPatientQuick.Text = "➕ New Patient";
+        btnNewPatientQuick.UseMnemonic = false;
+        btnNewPatientQuick.UseVisualStyleBackColor = false;
+        btnNewPatientQuick.Click += BtnNewPatientQuick_Click;
         // 
         // lblTimeIn
         // 
@@ -746,6 +765,7 @@ partial class NewVisitForm
     private System.Windows.Forms.Label lblSec1;
     private System.Windows.Forms.Label lblSelectPatient;
     private System.Windows.Forms.ComboBox cmbPatients;
+    private System.Windows.Forms.Button btnNewPatientQuick;
     private System.Windows.Forms.Label lblTimeIn;
     private System.Windows.Forms.TextBox txtTimeIn;
     private System.Windows.Forms.Label lblTimeOut;

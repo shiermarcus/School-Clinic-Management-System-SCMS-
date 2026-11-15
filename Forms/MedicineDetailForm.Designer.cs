@@ -298,7 +298,7 @@ partial class MedicineDetailForm
         // 
         cmbCategory.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         cmbCategory.FormattingEnabled = true;
-        cmbCategory.Items.AddRange(new object[] { "Analgesic/Antipyretic", "Antihistamine", "Antacid", "Antispasmodic", "First Aid/Antiseptic", "Ointment", "Electrolytes", "Others" });
+        cmbCategory.Items.AddRange(new object[] { "Tablets", "Capsule", "Solution", "Remedy", "First Aid", "Ointment", "Others" });
         cmbCategory.Location = new System.Drawing.Point(345, 118);
         cmbCategory.Name = "cmbCategory";
         cmbCategory.Size = new System.Drawing.Size(305, 24);

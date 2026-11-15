@@ -173,15 +173,23 @@ public class ClinicService
             ? "SELECT * FROM Medicines WHERE IsArchived = 1"
             : "SELECT * FROM Medicines WHERE (IsArchived = 0 OR IsArchived IS NULL)";
 
-        if (!string.IsNullOrWhiteSpace(category) && category != "All")
+        bool hasCategory = !string.IsNullOrWhiteSpace(category) && 
+                           !category.Equals("All Categories", StringComparison.OrdinalIgnoreCase) && 
+                           !category.Equals("All", StringComparison.OrdinalIgnoreCase);
+
+        if (hasCategory)
             query += " AND Category = @cat";
         if (!string.IsNullOrWhiteSpace(search))
             query += " AND (BrandName LIKE @q OR GenericName LIKE @q OR ItemCode LIKE @q)";
-        query += " ORDER BY BrandName ASC;";
+
+        if (hasCategory)
+            query += " ORDER BY BrandName ASC;";
+        else
+            query += " ORDER BY Category ASC, BrandName ASC;";
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = query;
-        if (!string.IsNullOrWhiteSpace(category) && category != "All")
+        if (hasCategory)
             cmd.Parameters.AddWithValue("@cat", category);
         if (!string.IsNullOrWhiteSpace(search))
             cmd.Parameters.AddWithValue("@q", $"%{search.Trim()}%");

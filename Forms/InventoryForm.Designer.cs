@@ -128,7 +128,7 @@ partial class InventoryForm
         cmbCategoryFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
         cmbCategoryFilter.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         cmbCategoryFilter.FormattingEnabled = true;
-        cmbCategoryFilter.Items.AddRange(new object[] { "All Categories", "Analgesic/Antipyretic", "Antihistamine", "Antacid", "Antispasmodic", "First Aid/Antiseptic", "Ointment", "Electrolytes", "Others" });
+        cmbCategoryFilter.Items.AddRange(new object[] { "All Categories", "Tablets", "Capsule", "Solution", "Remedy", "First Aid", "Ointment", "Others" });
         cmbCategoryFilter.Location = new System.Drawing.Point(190, 8);
         cmbCategoryFilter.Name = "cmbCategoryFilter";
         cmbCategoryFilter.Size = new System.Drawing.Size(155, 24);

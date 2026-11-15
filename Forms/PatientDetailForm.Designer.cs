@@ -35,6 +35,7 @@ partial class PatientDetailForm
         pnlFooter = new System.Windows.Forms.Panel();
         btnSave = new System.Windows.Forms.Button();
         btnCancel = new System.Windows.Forms.Button();
+        btnSaveAndVisit = new System.Windows.Forms.Button();
         pnlBody = new System.Windows.Forms.Panel();
         card1 = new System.Windows.Forms.Panel();
         lblSec1 = new System.Windows.Forms.Label();
@@ -137,6 +138,24 @@ partial class PatientDetailForm
         pnlFooter.Size = new System.Drawing.Size(724, 65);
         pnlFooter.TabIndex = 1;
         pnlFooter.Paint += PnlFooter_Paint;
+        // 
+        // btnSaveAndVisit
+        // 
+        btnSaveAndVisit.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+        btnSaveAndVisit.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+        btnSaveAndVisit.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnSaveAndVisit.FlatAppearance.BorderSize = 0;
+        btnSaveAndVisit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnSaveAndVisit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnSaveAndVisit.ForeColor = System.Drawing.Color.White;
+        btnSaveAndVisit.Location = new System.Drawing.Point(240, 13);
+        btnSaveAndVisit.Name = "btnSaveAndVisit";
+        btnSaveAndVisit.Size = new System.Drawing.Size(195, 38);
+        btnSaveAndVisit.TabIndex = 2;
+        btnSaveAndVisit.Text = "🩺 Register & Record Visit";
+        btnSaveAndVisit.UseMnemonic = false;
+        btnSaveAndVisit.UseVisualStyleBackColor = false;
+        btnSaveAndVisit.Click += BtnSaveAndVisit_Click;
         // 
         // btnSave
         // 
@@ -621,6 +640,7 @@ partial class PatientDetailForm
     private System.Windows.Forms.Label lblTitle;
     private System.Windows.Forms.Label lblSub;
     private System.Windows.Forms.Panel pnlFooter;
+    private System.Windows.Forms.Button btnSaveAndVisit;
     private System.Windows.Forms.Button btnSave;
     private System.Windows.Forms.Button btnCancel;
     private System.Windows.Forms.Panel pnlBody;

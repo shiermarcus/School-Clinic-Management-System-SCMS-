@@ -39,6 +39,7 @@ partial class PatientsForm
         btnDelete = new System.Windows.Forms.Button();
         btnEdit = new System.Windows.Forms.Button();
         btnAdd = new System.Windows.Forms.Button();
+        btnRecordVisit = new System.Windows.Forms.Button();
         pnlGridCard = new System.Windows.Forms.Panel();
         gridPatients = new System.Windows.Forms.DataGridView();
         pnlHeader.SuspendLayout();
@@ -136,14 +137,15 @@ partial class PatientsForm
         pnlActionsRight.AutoSize = true;
         pnlActionsRight.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
         pnlActionsRight.BackColor = System.Drawing.Color.FromArgb(250, 248, 249);
+        pnlActionsRight.Controls.Add(btnRecordVisit);
         pnlActionsRight.Controls.Add(btnAdd);
         pnlActionsRight.Controls.Add(btnEdit);
         pnlActionsRight.Controls.Add(btnDelete);
         pnlActionsRight.Dock = System.Windows.Forms.DockStyle.Right;
         pnlActionsRight.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-        pnlActionsRight.Location = new System.Drawing.Point(607, 6);
+        pnlActionsRight.Location = new System.Drawing.Point(467, 6);
         pnlActionsRight.Name = "pnlActionsRight";
-        pnlActionsRight.Size = new System.Drawing.Size(337, 38);
+        pnlActionsRight.Size = new System.Drawing.Size(477, 38);
         pnlActionsRight.TabIndex = 2;
         pnlActionsRight.WrapContents = false;
         // 
@@ -200,6 +202,24 @@ partial class PatientsForm
         btnAdd.UseMnemonic = false;
         btnAdd.UseVisualStyleBackColor = false;
         btnAdd.Click += BtnAdd_Click;
+        // 
+        // btnRecordVisit
+        // 
+        btnRecordVisit.BackColor = System.Drawing.Color.FromArgb(136, 14, 30);
+        btnRecordVisit.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnRecordVisit.FlatAppearance.BorderSize = 0;
+        btnRecordVisit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnRecordVisit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnRecordVisit.ForeColor = System.Drawing.Color.White;
+        btnRecordVisit.Location = new System.Drawing.Point(341, 3);
+        btnRecordVisit.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
+        btnRecordVisit.Name = "btnRecordVisit";
+        btnRecordVisit.Size = new System.Drawing.Size(145, 33);
+        btnRecordVisit.TabIndex = 3;
+        btnRecordVisit.Text = "🩺 Record Visit";
+        btnRecordVisit.UseMnemonic = false;
+        btnRecordVisit.UseVisualStyleBackColor = false;
+        btnRecordVisit.Click += BtnRecordVisit_Click;
         // 
         // pnlGridCard
         // 
@@ -259,6 +279,7 @@ partial class PatientsForm
     private System.Windows.Forms.Button btnDelete;
     private System.Windows.Forms.Button btnEdit;
     private System.Windows.Forms.Button btnAdd;
+    private System.Windows.Forms.Button btnRecordVisit;
     private System.Windows.Forms.Panel pnlGridCard;
     private System.Windows.Forms.DataGridView gridPatients;
 }

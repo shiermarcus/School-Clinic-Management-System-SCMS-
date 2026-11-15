@@ -13,13 +13,15 @@ public partial class NewVisitForm : Form
 {
     private readonly ClinicService _service;
     private readonly string _nurseName;
+    private readonly int? _preselectedPatientId;
 
     public ClinicVisit? CreatedVisit { get; private set; }
 
-    public NewVisitForm(ClinicService service, UserAccount? currentUser = null)
+    public NewVisitForm(ClinicService service, UserAccount? currentUser = null, int? preselectedPatientId = null)
     {
         _service = service;
         _nurseName = currentUser?.FullName ?? "Nurse Joyce Alcantara, RN";
+        _preselectedPatientId = preselectedPatientId;
         InitializeComponent();
         ConfigureRuntimeElements();
         LoadPatientsAndMedicines();
@@ -68,6 +70,11 @@ public partial class NewVisitForm : Form
         }).ToList();
         cmbPatients.DataSource = patientItems;
 
+        if (_preselectedPatientId.HasValue && patientItems.Any(p => p.Id == _preselectedPatientId.Value))
+        {
+            cmbPatients.SelectedValue = _preselectedPatientId.Value;
+        }
+
         var meds = _service.GetAllMedicines();
         var medItems = new System.Collections.Generic.List<object>();
         medItems.Add(new { Id = 0, DisplayName = "-- No Medicine Given --", Stock = 0 });
@@ -78,6 +85,23 @@ public partial class NewVisitForm : Form
         cmbMedicine.DisplayMember = "DisplayName";
         cmbMedicine.ValueMember = "Id";
         cmbMedicine.DataSource = medItems;
+    }
+
+    private void BtnNewPatientQuick_Click(object? sender, EventArgs e)
+    {
+        using var dlg = new PatientDetailForm(_service);
+        if (dlg.ShowDialog() == DialogResult.OK && dlg.SavedPatient != null)
+        {
+            // Reload the patients dropdown and automatically select the newly created patient
+            var patients = _service.GetAllPatients();
+            var patientItems = patients.Select(p => new {
+                Id = p.Id,
+                DisplayName = $"{p.FullName} ({p.PatientCode} - {p.GradeLevel} {p.Section})"
+            }).ToList();
+
+            cmbPatients.DataSource = patientItems;
+            cmbPatients.SelectedValue = dlg.SavedPatient.Id;
+        }
     }
 
     private void BtnSave_Click(object? sender, EventArgs e)

@@ -15,6 +15,7 @@ public partial class PatientDetailForm : Form
     private bool _isUpdatingDate;
 
     public Patient? SavedPatient { get; private set; }
+    public bool RecordVisitRequested { get; private set; }
 
     public PatientDetailForm() : this(null!, null)
     {
@@ -39,6 +40,7 @@ public partial class PatientDetailForm : Form
         lblTitle.Text = isEdit ? $"Edit: {_existingPatient!.FullName} ({_existingPatient.PatientCode})" : "Register New Patient Record";
         lblSub.Text = isEdit ? "Update personal details, grade level, medical history, and emergency contacts" : "Create a medical record file for a student, faculty member, or staff";
         btnSave.Text = isEdit ? "💾 Update Patient" : "💾 Register Patient";
+        btnSaveAndVisit.Visible = !isEdit;
 
         AppColors.ApplyAppIcon(this);
     }
@@ -184,6 +186,53 @@ public partial class PatientDetailForm : Form
                 SavedPatient = patient;
             }
 
+            this.DialogResult = DialogResult.OK;
+            this.Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Failed to save patient: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void BtnSaveAndVisit_Click(object? sender, EventArgs e)
+    {
+        if (_service == null) return;
+
+        if (string.IsNullOrWhiteSpace(txtFullName.Text))
+        {
+            MessageBox.Show("Please enter the patient's full name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtFullName.Focus();
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(txtPatientCode.Text))
+        {
+            MessageBox.Show("Please enter the patient code or ID.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtPatientCode.Focus();
+            return;
+        }
+
+        var patient = _existingPatient ?? new Patient();
+        patient.FullName = txtFullName.Text.Trim();
+        patient.PatientCode = txtPatientCode.Text.Trim();
+        patient.PatientType = cmbPatientType.SelectedItem?.ToString() ?? "Student";
+        patient.GradeLevel = cmbGradeLevel.Text.Trim();
+        patient.Section = txtSection.Text.Trim();
+        patient.Gender = cmbGender.SelectedItem?.ToString() ?? "Female";
+        patient.Age = (int)numAge.Value;
+        patient.DateOfBirth = dtpDob.Value.ToString("yyyy-MM-dd");
+        patient.BloodType = cmbBloodType.SelectedItem?.ToString() ?? "Unknown";
+        patient.KnownAllergies = string.IsNullOrWhiteSpace(txtAllergies.Text) ? "None" : txtAllergies.Text.Trim();
+        patient.MedicalNotes = txtMedicalNotes.Text.Trim();
+        patient.EmergencyContactName = txtContactName.Text.Trim();
+        patient.EmergencyContactPhone = txtContactPhone.Text.Trim();
+        patient.EmergencyContactRelation = txtContactRelation.Text.Trim();
+
+        try
+        {
+            SavedPatient = _service.CreatePatient(patient);
+            RecordVisitRequested = true;
             this.DialogResult = DialogResult.OK;
             this.Close();
         }
