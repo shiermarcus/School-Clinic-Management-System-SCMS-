@@ -1,13 +1,13 @@
 NEED TO FIX
     3. Users should not be able to access the records of another users and workers (exceptAdmin).
     4. Only Doctor and Nurses can diagnose, give medicine, and update patient record. 
-    Combine Patient Registration and Initial Consultation into a single unified workflow.
     6. Staff cannot edit, delete, and add inventory management and reports.
     7. Application need to optimize it doesnt load right away whenever I go to different forms.    
 
 
 
 BUGS FIXED AND UPDATES
+    (11/16/26) - Staff cannot edit, delete, and add inventory management and reports.
     (11/16/26) - Combined Patient Registration and Initial Consultation into a single unified workflow.   
     (11/16/26) - Sorted based on its Medicine Category (Example: Tablets, Capsule, Solution, Remedy, First Aid, etc.).
     (11/16/26) - Fixed an issue where the Status was not updated when the medicine was archived.

@@ -26,8 +26,13 @@ public partial class InventoryForm : UserControl
     {
         SetupColumns();
 
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+
         AppColors.StyleGrid(gridMedicines);
-        gridMedicines.DoubleClick += (s, e) => BtnEdit_Click(s, e);
+        if (!isStaff)
+        {
+            gridMedicines.DoubleClick += (s, e) => BtnEdit_Click(s, e);
+        }
         gridMedicines.CellPainting += GridMedicines_CellPainting;
 
         // Add "Archived" to the status dropdown
@@ -47,11 +52,35 @@ public partial class InventoryForm : UserControl
             UpdateButtonModes();
             FilterData();
         };
+
+        ApplyRoleRestrictions();
+    }
+
+    private void ApplyRoleRestrictions()
+    {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnAdd.Visible = false;
+            btnEdit.Visible = false;
+            btnDelete.Visible = false;
+            btnRestock.Visible = false;
+        }
     }
 
     /// <summary>Switches Archive/Restore button and disables Edit/Restock when viewing archived records.</summary>
     private void UpdateButtonModes()
     {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnAdd.Visible = false;
+            btnEdit.Visible = false;
+            btnDelete.Visible = false;
+            btnRestock.Visible = false;
+            return;
+        }
+
         if (_isArchivedView)
         {
             btnDelete.Text = "♻️ Restore";
@@ -254,6 +283,12 @@ public partial class InventoryForm : UserControl
 
     private void BtnAdd_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to add medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         using var dlg = new MedicineDetailForm(_service);
         if (dlg.ShowDialog() == DialogResult.OK)
         {
@@ -263,6 +298,12 @@ public partial class InventoryForm : UserControl
 
     private void BtnEdit_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to edit medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         var selected = GetSelectedMedicine();
         if (selected == null)
         {
@@ -295,6 +336,12 @@ public partial class InventoryForm : UserControl
 
     private void BtnDelete_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to archive or delete medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         var selected = GetSelectedMedicine();
 
         // ── RESTORE mode ───────────────────────────────────────────────────────

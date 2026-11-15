@@ -3,6 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using SCMS_WinForms.Helpers;
+using SCMS_WinForms.Models;
 using SCMS_WinForms.Services;
 
 namespace SCMS_WinForms.Forms;
@@ -29,6 +30,15 @@ public partial class ReportsForm : UserControl
         pnlCards.Controls.Add(CreateStatCard("CONSULTATIONS LOGGED", "0", out lblVisitsCount, Color.FromArgb(59, 130, 246)));
         pnlCards.Controls.Add(CreateStatCard("PHARMACY ITEMS", "0", out lblMedsCount, AppColors.Success));
         pnlCards.Controls.Add(CreateStatCard("RESTING CASES TODAY", "0", out lblRestingCount, AppColors.Warning));
+
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnExportVisits.Enabled = false;
+            btnExportInventory.Enabled = false;
+            btnExportVisits.Text = "🔒 Restricted (Staff)";
+            btnExportInventory.Text = "🔒 Restricted (Staff)";
+        }
 
         void RelayoutReports()
         {
@@ -126,6 +136,12 @@ public partial class ReportsForm : UserControl
 
     private void BtnExportVisits_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to export reports.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         using var sfd = new SaveFileDialog
         {
             Filter = "CSV File (*.csv)|*.csv",
@@ -149,6 +165,12 @@ public partial class ReportsForm : UserControl
 
     private void BtnExportInventory_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to export reports.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         using var sfd = new SaveFileDialog
         {
             Filter = "CSV File (*.csv)|*.csv",

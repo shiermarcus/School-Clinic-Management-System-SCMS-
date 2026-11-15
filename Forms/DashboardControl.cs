@@ -70,6 +70,14 @@ public partial class DashboardControl : UserControl
         AppColors.StyleSecondaryButton(btnNewPatient);
         AppColors.StyleSuccessButton(btnRestock);
 
+        bool isStaff = string.Equals(_currentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnNewConsult.Visible = false;
+            btnNewPatient.Visible = false;
+            btnRestock.Visible = false;
+        }
+
         btnNewConsult.Click += (s, e) =>
         {
             if (_service == null) return;

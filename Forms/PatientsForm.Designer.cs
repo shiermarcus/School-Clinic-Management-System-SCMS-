@@ -38,7 +38,6 @@ partial class PatientsForm
         pnlActionsRight = new System.Windows.Forms.FlowLayoutPanel();
         btnDelete = new System.Windows.Forms.Button();
         btnEdit = new System.Windows.Forms.Button();
-        btnAdd = new System.Windows.Forms.Button();
         btnRecordVisit = new System.Windows.Forms.Button();
         pnlGridCard = new System.Windows.Forms.Panel();
         gridPatients = new System.Windows.Forms.DataGridView();
@@ -138,14 +137,13 @@ partial class PatientsForm
         pnlActionsRight.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
         pnlActionsRight.BackColor = System.Drawing.Color.FromArgb(250, 248, 249);
         pnlActionsRight.Controls.Add(btnRecordVisit);
-        pnlActionsRight.Controls.Add(btnAdd);
         pnlActionsRight.Controls.Add(btnEdit);
         pnlActionsRight.Controls.Add(btnDelete);
         pnlActionsRight.Dock = System.Windows.Forms.DockStyle.Right;
         pnlActionsRight.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-        pnlActionsRight.Location = new System.Drawing.Point(467, 6);
+        pnlActionsRight.Location = new System.Drawing.Point(607, 6);
         pnlActionsRight.Name = "pnlActionsRight";
-        pnlActionsRight.Size = new System.Drawing.Size(477, 38);
+        pnlActionsRight.Size = new System.Drawing.Size(337, 38);
         pnlActionsRight.TabIndex = 2;
         pnlActionsRight.WrapContents = false;
         // 
@@ -185,24 +183,6 @@ partial class PatientsForm
         btnEdit.UseVisualStyleBackColor = false;
         btnEdit.Click += BtnEdit_Click;
         // 
-        // btnAdd
-        // 
-        btnAdd.BackColor = System.Drawing.Color.FromArgb(136, 14, 30);
-        btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
-        btnAdd.FlatAppearance.BorderSize = 0;
-        btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-        btnAdd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-        btnAdd.ForeColor = System.Drawing.Color.White;
-        btnAdd.Location = new System.Drawing.Point(197, 3);
-        btnAdd.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
-        btnAdd.Name = "btnAdd";
-        btnAdd.Size = new System.Drawing.Size(140, 33);
-        btnAdd.TabIndex = 2;
-        btnAdd.Text = "➕ Add Patient";
-        btnAdd.UseMnemonic = false;
-        btnAdd.UseVisualStyleBackColor = false;
-        btnAdd.Click += BtnAdd_Click;
-        // 
         // btnRecordVisit
         // 
         btnRecordVisit.BackColor = System.Drawing.Color.FromArgb(136, 14, 30);
@@ -211,11 +191,11 @@ partial class PatientsForm
         btnRecordVisit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnRecordVisit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnRecordVisit.ForeColor = System.Drawing.Color.White;
-        btnRecordVisit.Location = new System.Drawing.Point(341, 3);
+        btnRecordVisit.Location = new System.Drawing.Point(197, 3);
         btnRecordVisit.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnRecordVisit.Name = "btnRecordVisit";
-        btnRecordVisit.Size = new System.Drawing.Size(145, 33);
-        btnRecordVisit.TabIndex = 3;
+        btnRecordVisit.Size = new System.Drawing.Size(140, 33);
+        btnRecordVisit.TabIndex = 2;
         btnRecordVisit.Text = "🩺 Record Visit";
         btnRecordVisit.UseMnemonic = false;
         btnRecordVisit.UseVisualStyleBackColor = false;
@@ -278,7 +258,6 @@ partial class PatientsForm
     private System.Windows.Forms.FlowLayoutPanel pnlActionsRight;
     private System.Windows.Forms.Button btnDelete;
     private System.Windows.Forms.Button btnEdit;
-    private System.Windows.Forms.Button btnAdd;
     private System.Windows.Forms.Button btnRecordVisit;
     private System.Windows.Forms.Panel pnlGridCard;
     private System.Windows.Forms.DataGridView gridPatients;

@@ -36,7 +36,6 @@ partial class VisitsForm
         txtSearch = new System.Windows.Forms.TextBox();
         cmbDispositionFilter = new System.Windows.Forms.ComboBox();
         pnlActionsRight = new System.Windows.Forms.FlowLayoutPanel();
-        btnNewVisit = new System.Windows.Forms.Button();
         btnUpdateStatus = new System.Windows.Forms.Button();
         btnSlip = new System.Windows.Forms.Button();
         btnArchive = new System.Windows.Forms.Button();
@@ -137,35 +136,16 @@ partial class VisitsForm
         pnlActionsRight.AutoSize = true;
         pnlActionsRight.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
         pnlActionsRight.BackColor = System.Drawing.Color.FromArgb(250, 248, 249);
-        pnlActionsRight.Controls.Add(btnNewVisit);
         pnlActionsRight.Controls.Add(btnUpdateStatus);
         pnlActionsRight.Controls.Add(btnSlip);
         pnlActionsRight.Controls.Add(btnArchive);
         pnlActionsRight.Dock = System.Windows.Forms.DockStyle.Right;
         pnlActionsRight.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-        pnlActionsRight.Location = new System.Drawing.Point(409, 6);
+        pnlActionsRight.Location = new System.Drawing.Point(559, 6);
         pnlActionsRight.Name = "pnlActionsRight";
-        pnlActionsRight.Size = new System.Drawing.Size(535, 38);
+        pnlActionsRight.Size = new System.Drawing.Size(385, 38);
         pnlActionsRight.TabIndex = 2;
         pnlActionsRight.WrapContents = false;
-        // 
-        // btnNewVisit
-        // 
-        btnNewVisit.BackColor = System.Drawing.Color.FromArgb(136, 14, 30);
-        btnNewVisit.Cursor = System.Windows.Forms.Cursors.Hand;
-        btnNewVisit.FlatAppearance.BorderSize = 0;
-        btnNewVisit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-        btnNewVisit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-        btnNewVisit.ForeColor = System.Drawing.Color.White;
-        btnNewVisit.Location = new System.Drawing.Point(4, 3);
-        btnNewVisit.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
-        btnNewVisit.Name = "btnNewVisit";
-        btnNewVisit.Size = new System.Drawing.Size(145, 33);
-        btnNewVisit.TabIndex = 0;
-        btnNewVisit.Text = "➕ Record Visit";
-        btnNewVisit.UseMnemonic = false;
-        btnNewVisit.UseVisualStyleBackColor = false;
-        btnNewVisit.Click += BtnNewVisit_Click;
         // 
         // btnUpdateStatus
         // 
@@ -175,11 +155,11 @@ partial class VisitsForm
         btnUpdateStatus.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnUpdateStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         btnUpdateStatus.ForeColor = System.Drawing.Color.FromArgb(26, 10, 15);
-        btnUpdateStatus.Location = new System.Drawing.Point(153, 3);
+        btnUpdateStatus.Location = new System.Drawing.Point(4, 3);
         btnUpdateStatus.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnUpdateStatus.Name = "btnUpdateStatus";
         btnUpdateStatus.Size = new System.Drawing.Size(145, 33);
-        btnUpdateStatus.TabIndex = 1;
+        btnUpdateStatus.TabIndex = 0;
         btnUpdateStatus.Text = "⏱️ Update Status";
         btnUpdateStatus.UseMnemonic = false;
         btnUpdateStatus.UseVisualStyleBackColor = false;
@@ -193,11 +173,11 @@ partial class VisitsForm
         btnSlip.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnSlip.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnSlip.ForeColor = System.Drawing.Color.White;
-        btnSlip.Location = new System.Drawing.Point(302, 3);
+        btnSlip.Location = new System.Drawing.Point(153, 3);
         btnSlip.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnSlip.Name = "btnSlip";
         btnSlip.Size = new System.Drawing.Size(135, 33);
-        btnSlip.TabIndex = 2;
+        btnSlip.TabIndex = 1;
         btnSlip.Text = "📄 Official Pass";
         btnSlip.UseMnemonic = false;
         btnSlip.UseVisualStyleBackColor = false;
@@ -211,11 +191,11 @@ partial class VisitsForm
         btnArchive.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnArchive.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnArchive.ForeColor = System.Drawing.Color.White;
-        btnArchive.Location = new System.Drawing.Point(441, 3);
+        btnArchive.Location = new System.Drawing.Point(292, 3);
         btnArchive.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnArchive.Name = "btnArchive";
         btnArchive.Size = new System.Drawing.Size(100, 33);
-        btnArchive.TabIndex = 3;
+        btnArchive.TabIndex = 2;
         btnArchive.Text = "📁 Archive";
         btnArchive.UseMnemonic = false;
         btnArchive.UseVisualStyleBackColor = false;
@@ -276,7 +256,6 @@ partial class VisitsForm
     private System.Windows.Forms.TextBox txtSearch;
     private System.Windows.Forms.ComboBox cmbDispositionFilter;
     private System.Windows.Forms.FlowLayoutPanel pnlActionsRight;
-    private System.Windows.Forms.Button btnNewVisit;
     private System.Windows.Forms.Button btnUpdateStatus;
     private System.Windows.Forms.Button btnSlip;
     private System.Windows.Forms.Button btnArchive;

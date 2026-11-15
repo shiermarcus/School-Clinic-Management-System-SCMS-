@@ -26,8 +26,13 @@ public partial class VisitsForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+
         AppColors.StyleGrid(gridVisits);
-        gridVisits.DoubleClick += (s, e) => BtnUpdateStatus_Click(s, e);
+        if (!isStaff)
+        {
+            gridVisits.DoubleClick += (s, e) => BtnUpdateStatus_Click(s, e);
+        }
         gridVisits.CellPainting += GridVisits_CellPainting;
 
         txtSearch.TextChanged += (s, e) => FilterData();
@@ -38,14 +43,33 @@ public partial class VisitsForm : UserControl
             FilterData();
         };
 
-        if (!cmbDispositionFilter.Items.Contains("Archived"))
+        if (!isStaff && !cmbDispositionFilter.Items.Contains("Archived"))
             cmbDispositionFilter.Items.Add("Archived");
 
         SetupColumns();
+        ApplyRoleRestrictions();
+    }
+
+    private void ApplyRoleRestrictions()
+    {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnUpdateStatus.Visible = false;
+            btnArchive.Visible = false;
+        }
     }
 
     private void UpdateButtonModes()
     {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnUpdateStatus.Visible = false;
+            btnArchive.Visible = false;
+            return;
+        }
+
         if (_isArchivedView)
         {
             btnArchive.Text = "♻️ Restore";
@@ -203,17 +227,14 @@ public partial class VisitsForm : UserControl
         return gridVisits.SelectedRows[0].Tag as ClinicVisit;
     }
 
-    private void BtnNewVisit_Click(object? sender, EventArgs e)
-    {
-        using var dlg = new NewVisitForm(_service, _currentUser);
-        if (dlg.ShowDialog() == DialogResult.OK)
-        {
-            LoadVisits();
-        }
-    }
-
     private void BtnUpdateStatus_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to update patient visit status.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         var selected = GetSelectedVisit();
         if (selected == null)
         {
@@ -244,6 +265,12 @@ public partial class VisitsForm : UserControl
 
     private void BtnArchive_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to archive or restore consultation records.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         var selected = GetSelectedVisit();
 
         // -- RESTORE mode --

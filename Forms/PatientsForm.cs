@@ -24,8 +24,13 @@ public partial class PatientsForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+
         AppColors.StyleGrid(gridPatients);
-        gridPatients.DoubleClick += (s, e) => BtnEdit_Click(s, e);
+        if (!isStaff)
+        {
+            gridPatients.DoubleClick += (s, e) => BtnEdit_Click(s, e);
+        }
         txtSearch.TextChanged += (s, e) => FilterData();
         cmbTypeFilter.SelectedIndexChanged += (s, e) =>
         {
@@ -34,14 +39,35 @@ public partial class PatientsForm : UserControl
             FilterData();
         };
 
-        if (!cmbTypeFilter.Items.Contains("Archived"))
+        if (!isStaff && !cmbTypeFilter.Items.Contains("Archived"))
             cmbTypeFilter.Items.Add("Archived");
 
         SetupColumns();
+        ApplyRoleRestrictions();
+    }
+
+    private void ApplyRoleRestrictions()
+    {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnRecordVisit.Visible = false;
+            btnEdit.Visible = false;
+            btnDelete.Visible = false;
+        }
     }
 
     private void UpdateButtonModes()
     {
+        bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        if (isStaff)
+        {
+            btnRecordVisit.Visible = false;
+            btnEdit.Visible = false;
+            btnDelete.Visible = false;
+            return;
+        }
+
         if (_isArchivedView)
         {
             btnDelete.Text = "♻️ Restore";
@@ -147,23 +173,14 @@ public partial class PatientsForm : UserControl
         return gridPatients.SelectedRows[0].Tag as Patient;
     }
 
-    private void BtnAdd_Click(object? sender, EventArgs e)
-    {
-        using var dlg = new PatientDetailForm(_service);
-        if (dlg.ShowDialog() == DialogResult.OK)
-        {
-            LoadPatients();
-
-            if (dlg.RecordVisitRequested && dlg.SavedPatient != null)
-            {
-                using var visitDlg = new NewVisitForm(_service, ClinicSession.CurrentUser, dlg.SavedPatient.Id);
-                visitDlg.ShowDialog();
-            }
-        }
-    }
-
     private void BtnEdit_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to edit patient profiles.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         var selected = GetSelectedPatient();
         if (selected == null)
         {
@@ -180,6 +197,12 @@ public partial class PatientsForm : UserControl
 
     private void BtnRecordVisit_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to diagnose patients or record visits.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         var selected = GetSelectedPatient();
         if (selected == null)
         {
@@ -193,6 +216,12 @@ public partial class PatientsForm : UserControl
 
     private void BtnDelete_Click(object? sender, EventArgs e)
     {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to archive or restore patients.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         var selected = GetSelectedPatient();
 
         // -- RESTORE mode --
