@@ -37,6 +37,35 @@ public partial class MedicineDetailForm : Form
         lblSub.Text = isEdit ? "Update stock parameters, storage location, and batch details" : "Register a new medicine or medical supply item into clinic inventory";
         btnSave.Text = isEdit ? "💾 Update Medicine" : "💾 Save Medicine";
 
+        // SKU (Primary Key) is read-only on both Add (auto-generated) and Edit
+        txtItemCode.ReadOnly = true;
+        txtItemCode.BackColor = SystemColors.Control;
+        txtItemCode.TabStop = false;
+
+        if (!isEdit)
+        {
+            if (_service != null)
+                txtItemCode.Text = _service.GetNextMedicineItemCode();
+
+            // Blank initial state for all other fields
+            numStock.Text = string.Empty;
+            numReorder.Text = string.Empty;
+
+            dtpExpiry.Format = DateTimePickerFormat.Custom;
+            dtpExpiry.CustomFormat = " ";
+            dtpExpiry.ValueChanged += (s, e) =>
+            {
+                if (dtpExpiry.Format == DateTimePickerFormat.Custom)
+                    dtpExpiry.Format = DateTimePickerFormat.Short;
+            };
+
+            txtSupplier.Text = string.Empty;
+            txtLocation.Text = string.Empty;
+            cmbCategory.SelectedIndex = -1;
+            cmbDosageForm.SelectedIndex = -1;
+            cmbUnit.SelectedIndex = -1;
+        }
+
         AppColors.ApplyAppIcon(this);
     }
 
@@ -110,18 +139,32 @@ public partial class MedicineDetailForm : Form
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(cmbCategory.Text))
+        {
+            MessageBox.Show("Please select a Therapeutic Class.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            cmbCategory.Focus();
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(numStock.Text))
+        {
+            MessageBox.Show("Please enter the Current Stock Quantity.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            numStock.Focus();
+            return;
+        }
+
         var med = _existingMed ?? new Medicine();
-        med.ItemCode = txtItemCode.Text.Trim();
+        med.ItemCode = _existingMed == null ? _service.GetNextMedicineItemCode() : txtItemCode.Text.Trim();
         med.BrandName = txtBrandName.Text.Trim();
         med.GenericName = txtGenericName.Text.Trim();
         med.Category = cmbCategory.Text.Trim();
         med.Dosage = txtDosage.Text.Trim();
-        med.DosageForm = cmbDosageForm.SelectedItem?.ToString() ?? "Tablet";
+        med.DosageForm = cmbDosageForm.SelectedItem?.ToString() ?? string.Empty;
         med.Unit = cmbUnit.Text.Trim();
         med.CurrentStock = (int)numStock.Value;
-        med.ReorderLevel = (int)numReorder.Value;
+        med.ReorderLevel = string.IsNullOrWhiteSpace(numReorder.Text) ? 0 : (int)numReorder.Value;
         med.BatchNumber = txtBatch.Text.Trim();
-        med.ExpiryDate = dtpExpiry.Value.ToString("yyyy-MM-dd");
+        med.ExpiryDate = dtpExpiry.Format == DateTimePickerFormat.Custom ? string.Empty : dtpExpiry.Value.ToString("yyyy-MM-dd");
         med.Supplier = txtSupplier.Text.Trim();
         med.StorageLocation = txtLocation.Text.Trim();
 

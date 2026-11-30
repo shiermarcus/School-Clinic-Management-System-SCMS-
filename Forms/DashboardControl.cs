@@ -72,11 +72,20 @@ public partial class DashboardControl : UserControl
         btnRestock.TextAlign = ContentAlignment.MiddleCenter;
 
         bool isStaff = string.Equals(_currentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        bool isNurse = string.Equals(_currentUser?.Role, "Nurse", StringComparison.OrdinalIgnoreCase);
+
         if (isStaff)
         {
             btnNewConsult.Visible = false;
             btnNewPatient.Visible = false;
             btnRestock.Visible = false;
+        }
+        else if (isNurse)
+        {
+            // Nurse: can register patients + manage stock, but NOT open a full Consultation form independently
+            btnNewConsult.Visible = false;  // Initial Diagnosis reserved for Doctor/Admin
+            btnNewPatient.Visible = true;
+            btnRestock.Visible = true;
         }
 
         btnNewConsult.Click += (s, e) =>

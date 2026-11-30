@@ -219,6 +219,13 @@ public class ClinicService
         return reader.Read() ? MapMedicine(reader) : null;
     }
 
+    public string GetNextMedicineItemCode()
+    {
+        using var conn = _db.CreateConnection();
+        conn.Open();
+        return GenerateItemCode(conn);
+    }
+
     public Medicine CreateMedicine(Medicine med)
     {
         using var conn = _db.CreateConnection();

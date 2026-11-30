@@ -37,9 +37,7 @@ partial class InventoryForm
         cmbCategoryFilter = new System.Windows.Forms.ComboBox();
         cmbStatusFilter = new System.Windows.Forms.ComboBox();
         pnlActionsRight = new System.Windows.Forms.FlowLayoutPanel();
-        btnAdd = new System.Windows.Forms.Button();
-        btnRestock = new System.Windows.Forms.Button();
-        btnEdit = new System.Windows.Forms.Button();
+        btnAdd = new System.Windows.Forms.Button();        btnRestock = new System.Windows.Forms.Button();        btnEdit = new System.Windows.Forms.Button();
         btnDelete = new System.Windows.Forms.Button();
         pnlGridCard = new System.Windows.Forms.Panel();
         gridMedicines = new System.Windows.Forms.DataGridView();
@@ -119,7 +117,7 @@ partial class InventoryForm
         txtSearch.Font = new System.Drawing.Font("Segoe UI", 10F);
         txtSearch.Location = new System.Drawing.Point(0, 8);
         txtSearch.Name = "txtSearch";
-        txtSearch.PlaceholderText = "🔍  Search SKU, name...";
+        txtSearch.PlaceholderText = "ðŸ”  Search SKU, name...";
         txtSearch.Size = new System.Drawing.Size(180, 25);
         txtSearch.TabIndex = 0;
         // 
@@ -147,18 +145,17 @@ partial class InventoryForm
         // 
         // pnlActionsRight
         // 
-        pnlActionsRight.AutoSize = true;
-        pnlActionsRight.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+        pnlActionsRight.AutoSize = false;
         pnlActionsRight.BackColor = System.Drawing.Color.FromArgb(250, 248, 249);
-        pnlActionsRight.Controls.Add(btnAdd);
-        pnlActionsRight.Controls.Add(btnRestock);
-        pnlActionsRight.Controls.Add(btnEdit);
         pnlActionsRight.Controls.Add(btnDelete);
+        pnlActionsRight.Controls.Add(btnEdit);
+        pnlActionsRight.Controls.Add(btnRestock);
+        pnlActionsRight.Controls.Add(btnAdd);
         pnlActionsRight.Dock = System.Windows.Forms.DockStyle.Right;
-        pnlActionsRight.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-        pnlActionsRight.Location = new System.Drawing.Point(495, 6);
+        pnlActionsRight.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight;
+        pnlActionsRight.Location = new System.Drawing.Point(480, 6);
         pnlActionsRight.Name = "pnlActionsRight";
-        pnlActionsRight.Size = new System.Drawing.Size(449, 38);
+        pnlActionsRight.Size = new System.Drawing.Size(464, 38);
         pnlActionsRight.TabIndex = 3;
         pnlActionsRight.WrapContents = false;
         // 
@@ -175,7 +172,7 @@ partial class InventoryForm
         btnDelete.Name = "btnDelete";
         btnDelete.Size = new System.Drawing.Size(100, 33);
         btnDelete.TabIndex = 0;
-        btnDelete.Text = "📁 Archive";
+        btnDelete.Text = "Archive";
         btnDelete.UseMnemonic = false;
         btnDelete.UseVisualStyleBackColor = false;
         btnDelete.Click += BtnDelete_Click;
@@ -188,12 +185,12 @@ partial class InventoryForm
         btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnEdit.Font = new System.Drawing.Font("Segoe UI", 9.5F);
         btnEdit.ForeColor = System.Drawing.Color.FromArgb(26, 10, 15);
-        btnEdit.Location = new System.Drawing.Point(103, 3);
+        btnEdit.Location = new System.Drawing.Point(108, 3);
         btnEdit.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnEdit.Name = "btnEdit";
         btnEdit.Size = new System.Drawing.Size(90, 33);
         btnEdit.TabIndex = 1;
-        btnEdit.Text = "✏️ Edit";
+        btnEdit.Text = "Edit";
         btnEdit.UseMnemonic = false;
         btnEdit.UseVisualStyleBackColor = false;
         btnEdit.Click += BtnEdit_Click;
@@ -206,12 +203,12 @@ partial class InventoryForm
         btnRestock.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnRestock.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnRestock.ForeColor = System.Drawing.Color.White;
-        btnRestock.Location = new System.Drawing.Point(197, 3);
+        btnRestock.Location = new System.Drawing.Point(202, 3);
         btnRestock.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnRestock.Name = "btnRestock";
         btnRestock.Size = new System.Drawing.Size(105, 33);
         btnRestock.TabIndex = 2;
-        btnRestock.Text = "📦 Restock";
+        btnRestock.Text = "Restock";
         btnRestock.UseMnemonic = false;
         btnRestock.UseVisualStyleBackColor = false;
         btnRestock.Click += BtnRestock_Click;
@@ -224,12 +221,12 @@ partial class InventoryForm
         btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnAdd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnAdd.ForeColor = System.Drawing.Color.White;
-        btnAdd.Location = new System.Drawing.Point(306, 3);
+        btnAdd.Location = new System.Drawing.Point(311, 3);
         btnAdd.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
         btnAdd.Name = "btnAdd";
         btnAdd.Size = new System.Drawing.Size(145, 33);
         btnAdd.TabIndex = 3;
-        btnAdd.Text = "➕ Add Medicine";
+        btnAdd.Text = "+ Add Medicine";
         btnAdd.UseMnemonic = false;
         btnAdd.UseVisualStyleBackColor = false;
         btnAdd.Click += BtnAdd_Click;
@@ -290,10 +287,11 @@ partial class InventoryForm
     private System.Windows.Forms.ComboBox cmbCategoryFilter;
     private System.Windows.Forms.ComboBox cmbStatusFilter;
     private System.Windows.Forms.FlowLayoutPanel pnlActionsRight;
-    private System.Windows.Forms.Button btnAdd;
-    private System.Windows.Forms.Button btnRestock;
-    private System.Windows.Forms.Button btnEdit;
+    private System.Windows.Forms.Button btnAdd;    private System.Windows.Forms.Button btnRestock;    private System.Windows.Forms.Button btnEdit;
     private System.Windows.Forms.Button btnDelete;
     private System.Windows.Forms.Panel pnlGridCard;
     private System.Windows.Forms.DataGridView gridMedicines;
 }
+
+
+

@@ -40,7 +40,35 @@ public partial class NewVisitForm : Form
         txtTimeIn.Text = string.Empty;
         txtTimeIn.PlaceholderText = "e.g. 09:30 AM";
 
+        // Wire KeyPress validators
+        txtTimeIn.KeyPress  += TxtTimeInOut_KeyPress;
+        txtTimeOut.KeyPress += TxtTimeInOut_KeyPress;
+        txtBP.KeyPress      += TxtBP_KeyPress;
+
         AppColors.ApplyAppIcon(this);
+    }
+
+    // Allow: digits, ':', space, 'A','P','M' (am/pm), control chars
+    private void TxtTimeInOut_KeyPress(object? sender, KeyPressEventArgs e)
+    {
+        char c = char.ToUpperInvariant(e.KeyChar);
+        bool allowed = char.IsControl(e.KeyChar)
+                    || char.IsDigit(e.KeyChar)
+                    || c == ':'
+                    || c == ' '
+                    || c == 'A'
+                    || c == 'P'
+                    || c == 'M';
+        if (!allowed) e.Handled = true;
+    }
+
+    // Allow: digits, '/', control chars  (e.g. 120/80)
+    private void TxtBP_KeyPress(object? sender, KeyPressEventArgs e)
+    {
+        bool allowed = char.IsControl(e.KeyChar)
+                    || char.IsDigit(e.KeyChar)
+                    || e.KeyChar == '/';
+        if (!allowed) e.Handled = true;
     }
 
     private void PnlIcon_Paint(object? sender, PaintEventArgs e)

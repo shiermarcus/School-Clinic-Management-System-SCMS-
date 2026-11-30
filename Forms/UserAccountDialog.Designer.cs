@@ -125,7 +125,7 @@ partial class UserAccountDialog
         cmbRole.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbRole.Font = new Font("Segoe UI", 9.5F);
         cmbRole.FormattingEnabled = true;
-        cmbRole.Items.AddRange(new object[] { "Nurse", "Admin", "Staff" });
+        cmbRole.Items.AddRange(new object[] { "Nurse", "Staff" });
         cmbRole.Location = new Point(24, 237);
         cmbRole.Name = "cmbRole";
         cmbRole.Size = new Size(200, 25);

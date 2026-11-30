@@ -57,7 +57,35 @@ public partial class PatientDetailForm : Form
             _isSyncing = false;
         }
 
+        // Wire KeyPress validators
+        txtPatientCode.KeyPress += TxtDigitsOnly_KeyPress;
+        txtContactPhone.KeyPress += TxtDigitsOnly_KeyPress;
+        txtPatientCode.MaxLength = 11;
+        txtContactPhone.MaxLength = 11;
+
+        // DOB picker: prevent manual keyboard entry — sync only via Age spinner
+        // Keep it interactive via dropdown but block keyboard-typed year changes
+        dtpDob.KeyDown += DtpDob_KeyDown;
+
+        // Nurse RBAC: hide "Register & Record Visit" (Initial Consultation)
+        bool isNurse = string.Equals(ClinicSession.CurrentUser?.Role, "Nurse", StringComparison.OrdinalIgnoreCase);
+        if (isNurse)
+        {
+            btnSaveAndVisit.Visible = false;
+        }
+
         AppColors.ApplyAppIcon(this);
+    }
+
+    // Block direct keyboard typing in the DOB picker (year/month/day must come from Age sync or dropdown calendar)
+    private void DtpDob_KeyDown(object? sender, KeyEventArgs e)
+    {
+        bool isAllowed = e.KeyCode == Keys.Tab
+                      || e.KeyCode == Keys.Escape
+                      || e.KeyCode == Keys.F4   // Opens dropdown calendar
+                      || e.KeyCode == Keys.Enter;
+        if (!isAllowed)
+            e.SuppressKeyPress = true;
     }
 
     private void PnlIcon_Paint(object? sender, PaintEventArgs e)
@@ -232,6 +260,13 @@ public partial class PatientDetailForm : Form
         return patient;
     }
 
+    // --- KeyPress Handlers (digits only) ---
+    private void TxtDigitsOnly_KeyPress(object? sender, KeyPressEventArgs e)
+    {
+        if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            e.Handled = true;
+    }
+
     // --- Validation ---
     private bool ValidateInputs()
     {
@@ -245,6 +280,18 @@ public partial class PatientDetailForm : Form
         {
             MessageBox.Show("Please enter the patient code or ID.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtPatientCode.Focus();
+            return false;
+        }
+        if (txtPatientCode.Text.Length > 0 && txtPatientCode.Text.Length != 11)
+        {
+            MessageBox.Show("Patient / Student ID must be exactly 11 digits.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtPatientCode.Focus();
+            return false;
+        }
+        if (txtContactPhone.Text.Length > 0 && txtContactPhone.Text.Length != 11)
+        {
+            MessageBox.Show("Contact Phone Number must be exactly 11 digits.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtContactPhone.Focus();
             return false;
         }
         return true;

@@ -53,9 +53,24 @@ public partial class UserAccountDialog : Form
         txtUsername.Text = Account.Username;
         txtPassword.PlaceholderText = _isEdit ? "•••••••• (Unchanged)" : "Enter password";
 
+        if (_isEdit && Account.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!cmbRole.Items.Contains("Admin")) cmbRole.Items.Add("Admin");
+        }
+
         cmbRole.SelectedItem = Account.Role;
         if (cmbRole.SelectedIndex < 0) cmbRole.SelectedIndex = 0;
         chkActive.Checked = Account.IsActive;
+
+        // --- Protect the Admin (Administrator/Doctor) account ---
+        // Hide Role and Active controls so the primary admin cannot be downgraded/deactivated
+        bool isAdminAccount = _isEdit && Account.Username.Equals("admin", StringComparison.OrdinalIgnoreCase);
+        if (isAdminAccount)
+        {
+            lblRole.Visible  = false;
+            cmbRole.Visible  = false;
+            chkActive.Visible = false;
+        }
 
         AppColors.StylePrimaryButton(btnSave);
         AppColors.StyleSecondaryButton(btnCancel);

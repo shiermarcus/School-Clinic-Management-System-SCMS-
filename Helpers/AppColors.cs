@@ -140,7 +140,7 @@ public static class AppColors
         grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = PrimaryLight;
         grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Primary;
 
-        grid.RowTemplate.Height = 40;
+        grid.RowTemplate.Height = 48;
         grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         grid.MultiSelect = false;
         grid.AllowUserToAddRows = false;

@@ -68,7 +68,7 @@ public partial class InventoryForm : UserControl
         }
     }
 
-    /// <summary>Switches Archive/Restore button and disables Edit/Restock when viewing archived records.</summary>
+    /// <summary>Switches Archive/Restore button and hides Restock when viewing archived records.</summary>
     private void UpdateButtonModes()
     {
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
@@ -83,17 +83,17 @@ public partial class InventoryForm : UserControl
 
         if (_isArchivedView)
         {
-            btnDelete.Text = "♻️ Restore";
+            btnDelete.Text = "Restore";
             btnDelete.BackColor = Color.FromArgb(37, 99, 235);   // blue
             btnEdit.Enabled = false;
-            btnRestock.Enabled = false;
+            btnRestock.Visible = false;
         }
         else
         {
-            btnDelete.Text = "📁 Archive";
+            btnDelete.Text = "Archive";
             btnDelete.BackColor = Color.FromArgb(220, 38, 38);   // red
             btnEdit.Enabled = true;
-            btnRestock.Enabled = true;
+            btnRestock.Visible = true;
         }
     }
 
@@ -336,7 +336,7 @@ public partial class InventoryForm : UserControl
 
         var selected = GetSelectedMedicine();
 
-        // ── RESTORE mode ───────────────────────────────────────────────────────
+        // â”€â”€ RESTORE mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         if (_isArchivedView)
         {
             if (selected == null)
@@ -366,7 +366,7 @@ public partial class InventoryForm : UserControl
             return;
         }
 
-        // ── ARCHIVE mode ────────────────────────────────────────────────────────
+        // â”€â”€ ARCHIVE mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         if (selected == null)
         {
             MessageBox.Show("Please select a medicine to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -393,3 +393,5 @@ public partial class InventoryForm : UserControl
         }
     }
 }
+
+
