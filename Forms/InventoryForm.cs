@@ -59,12 +59,18 @@ public partial class InventoryForm : UserControl
     private void ApplyRoleRestrictions()
     {
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+        bool isNurse = string.Equals(ClinicSession.CurrentUser?.Role, "Nurse", StringComparison.OrdinalIgnoreCase);
         if (isStaff)
         {
             btnAdd.Visible = false;
             btnEdit.Visible = false;
             btnDelete.Visible = false;
             btnRestock.Visible = false;
+        }
+        else if (isNurse)
+        {
+            // Nurse can Add, Edit, and Restock; Archive/Restore is restricted to Doctor (Admin)
+            btnDelete.Visible = false;
         }
     }
 
@@ -83,14 +89,14 @@ public partial class InventoryForm : UserControl
 
         if (_isArchivedView)
         {
-            btnDelete.Text = "Restore";
+            btnDelete.Text = "♻️ Restore";
             btnDelete.BackColor = Color.FromArgb(37, 99, 235);   // blue
             btnEdit.Enabled = false;
             btnRestock.Visible = false;
         }
         else
         {
-            btnDelete.Text = "Archive";
+            btnDelete.Text = "📦 Archive";
             btnDelete.BackColor = Color.FromArgb(220, 38, 38);   // red
             btnEdit.Enabled = true;
             btnRestock.Visible = true;

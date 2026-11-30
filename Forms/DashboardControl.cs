@@ -82,8 +82,8 @@ public partial class DashboardControl : UserControl
         }
         else if (isNurse)
         {
-            // Nurse: can register patients + manage stock, but NOT open a full Consultation form independently
-            btnNewConsult.Visible = false;  // Initial Diagnosis reserved for Doctor/Admin
+            // Nurse: can register patients, record triage/vitals/dispensing, and manage stock
+            btnNewConsult.Visible = true;
             btnNewPatient.Visible = true;
             btnRestock.Visible = true;
         }

@@ -45,6 +45,16 @@ public partial class NewVisitForm : Form
         txtTimeOut.KeyPress += TxtTimeInOut_KeyPress;
         txtBP.KeyPress      += TxtBP_KeyPress;
 
+        // Nurse RBAC: Physical Assessment / Medical Diagnosis is reserved for Doctor (Admin)
+        bool isNurse = string.Equals(ClinicSession.CurrentUser?.Role, "Nurse", StringComparison.OrdinalIgnoreCase);
+        if (isNurse)
+        {
+            txtPhysicalAssessment.ReadOnly = true;
+            txtPhysicalAssessment.BackColor = SystemColors.Control;
+            txtPhysicalAssessment.TabStop = false;
+            txtPhysicalAssessment.PlaceholderText = "Doctor Only — Pending Doctor Review";
+        }
+
         AppColors.ApplyAppIcon(this);
     }
 

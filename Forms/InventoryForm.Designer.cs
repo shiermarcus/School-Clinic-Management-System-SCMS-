@@ -172,7 +172,7 @@ partial class InventoryForm
         btnDelete.Name = "btnDelete";
         btnDelete.Size = new System.Drawing.Size(100, 33);
         btnDelete.TabIndex = 0;
-        btnDelete.Text = "Archive";
+        btnDelete.Text = "📦 Archive";
         btnDelete.UseMnemonic = false;
         btnDelete.UseVisualStyleBackColor = false;
         btnDelete.Click += BtnDelete_Click;
@@ -190,7 +190,7 @@ partial class InventoryForm
         btnEdit.Name = "btnEdit";
         btnEdit.Size = new System.Drawing.Size(90, 33);
         btnEdit.TabIndex = 1;
-        btnEdit.Text = "Edit";
+        btnEdit.Text = "✏️ Edit";
         btnEdit.UseMnemonic = false;
         btnEdit.UseVisualStyleBackColor = false;
         btnEdit.Click += BtnEdit_Click;
@@ -208,7 +208,7 @@ partial class InventoryForm
         btnRestock.Name = "btnRestock";
         btnRestock.Size = new System.Drawing.Size(105, 33);
         btnRestock.TabIndex = 2;
-        btnRestock.Text = "Restock";
+        btnRestock.Text = "📥 Restock";
         btnRestock.UseMnemonic = false;
         btnRestock.UseVisualStyleBackColor = false;
         btnRestock.Click += BtnRestock_Click;
@@ -226,7 +226,7 @@ partial class InventoryForm
         btnAdd.Name = "btnAdd";
         btnAdd.Size = new System.Drawing.Size(145, 33);
         btnAdd.TabIndex = 3;
-        btnAdd.Text = "+ Add Medicine";
+        btnAdd.Text = "➕ Add Medicine";
         btnAdd.UseMnemonic = false;
         btnAdd.UseVisualStyleBackColor = false;
         btnAdd.Click += BtnAdd_Click;

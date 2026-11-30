@@ -145,12 +145,12 @@ partial class UsersForm
         btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnDelete.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
         btnDelete.ForeColor = System.Drawing.Color.White;
-        btnDelete.Location = new System.Drawing.Point(271, 3);
-        btnDelete.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
+        btnDelete.Location = new System.Drawing.Point(206, 3);
+        btnDelete.Margin = new System.Windows.Forms.Padding(8, 3, 0, 0);
         btnDelete.Name = "btnDelete";
-        btnDelete.Size = new System.Drawing.Size(95, 33);
+        btnDelete.Size = new System.Drawing.Size(95, 36);
         btnDelete.TabIndex = 2;
-        btnDelete.Text = "🗑️ Delete";
+        btnDelete.Text = "Delete";
         btnDelete.UseMnemonic = false;
         btnDelete.UseVisualStyleBackColor = false;
         // 
@@ -162,12 +162,12 @@ partial class UsersForm
         btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
         btnEdit.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
-        btnEdit.Location = new System.Drawing.Point(137, 3);
-        btnEdit.Margin = new System.Windows.Forms.Padding(4, 3, 0, 0);
+        btnEdit.Location = new System.Drawing.Point(108, 3);
+        btnEdit.Margin = new System.Windows.Forms.Padding(8, 3, 0, 0);
         btnEdit.Name = "btnEdit";
-        btnEdit.Size = new System.Drawing.Size(130, 33);
+        btnEdit.Size = new System.Drawing.Size(90, 36);
         btnEdit.TabIndex = 1;
-        btnEdit.Text = "✏️ Edit Account";
+        btnEdit.Text = "Edit";
         btnEdit.UseMnemonic = false;
         btnEdit.UseVisualStyleBackColor = false;
         // 
@@ -182,9 +182,9 @@ partial class UsersForm
         btnAdd.Location = new System.Drawing.Point(0, 3);
         btnAdd.Margin = new System.Windows.Forms.Padding(0, 3, 0, 0);
         btnAdd.Name = "btnAdd";
-        btnAdd.Size = new System.Drawing.Size(133, 33);
+        btnAdd.Size = new System.Drawing.Size(100, 36);
         btnAdd.TabIndex = 0;
-        btnAdd.Text = "➕ Add Account";
+        btnAdd.Text = "+ Add";
         btnAdd.UseMnemonic = false;
         btnAdd.UseVisualStyleBackColor = false;
         // 

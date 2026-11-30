@@ -46,6 +46,17 @@ public partial class UsersForm : UserControl
         AppColors.StyleDangerButton(btnDelete);
         AppColors.StyleSecondaryButton(btnEdit);
         AppColors.StylePrimaryButton(btnAdd);
+        btnAdd.Height = 36;
+        btnEdit.Height = 36;
+        btnDelete.Height = 36;
+
+        gridUsers.SelectionChanged += (s, e) =>
+        {
+            if (gridUsers.SelectedRows.Count > 0 && gridUsers.SelectedRows[0].Tag is UserAccount u)
+                btnDelete.Enabled = !u.Username.Equals("admin", StringComparison.OrdinalIgnoreCase);
+            else
+                btnDelete.Enabled = true;
+        };
 
         pnlGridCard.Paint += (s, e) =>
         {
