@@ -273,7 +273,7 @@ public partial class DashboardControl : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to load dashboard: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to load dashboard: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

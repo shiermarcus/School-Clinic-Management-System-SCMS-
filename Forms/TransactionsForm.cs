@@ -118,7 +118,7 @@ public partial class TransactionsForm : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error loading audit trail: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Error loading audit trail: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -177,7 +177,7 @@ public partial class TransactionsForm : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to filter transactions: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to filter transactions: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

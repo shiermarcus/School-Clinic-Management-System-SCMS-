@@ -351,7 +351,7 @@ public partial class ClinicSlipForm : Form
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to print: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ClinicMessage.Show($"Failed to print: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

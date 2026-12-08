@@ -168,14 +168,14 @@ public partial class NewVisitForm : Form
     {
         if (cmbPatients.SelectedValue == null || cmbPatients.SelectedIndex < 0)
         {
-            MessageBox.Show("Please select a patient.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please select a patient.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             cmbPatients.Focus();
             return;
         }
 
         if (string.IsNullOrWhiteSpace(txtChiefComplaint.Text))
         {
-            MessageBox.Show("Please enter the chief complaint / reason for visit.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the chief complaint / reason for visit.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtChiefComplaint.Focus();
             return;
         }
@@ -193,7 +193,7 @@ public partial class NewVisitForm : Form
             medId = selectedMedId;
             if (medQty <= 0)
             {
-                MessageBox.Show("Please enter the quantity of medicine dispensed (must be greater than 0).", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ClinicMessage.Show("Please enter the quantity of medicine dispensed (must be greater than 0).", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 numMedQty.Focus();
                 return;
             }
@@ -222,7 +222,7 @@ public partial class NewVisitForm : Form
         try
         {
             CreatedVisit = _service.CreateVisit(dto);
-            var res = MessageBox.Show(
+            var res = ClinicMessage.Show(
                 $"Consultation recorded successfully!\nVisit Code: {CreatedVisit.VisitCode}\n\nWould you like to view and print the Official Clinic Pass / Excuse Slip now?",
                 "Consultation Saved",
                 MessageBoxButtons.YesNo,
@@ -239,7 +239,7 @@ public partial class NewVisitForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to record visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to record visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

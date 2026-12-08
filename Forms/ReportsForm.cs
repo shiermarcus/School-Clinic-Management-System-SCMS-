@@ -169,7 +169,7 @@ public partial class ReportsForm : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to load report summary: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to load report summary: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -177,7 +177,7 @@ public partial class ReportsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to export reports.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to export reports.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -193,11 +193,11 @@ public partial class ReportsForm : UserControl
             {
                 byte[] bytes = _service.ExportVisitsCsv();
                 File.WriteAllBytes(sfd.FileName, bytes);
-                MessageBox.Show($"Visits report successfully exported to:\n{sfd.FileName}", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ClinicMessage.Show($"Visits report successfully exported to:\n{sfd.FileName}", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Export error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ClinicMessage.Show($"Export error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
@@ -206,7 +206,7 @@ public partial class ReportsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to export reports.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to export reports.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -222,11 +222,11 @@ public partial class ReportsForm : UserControl
             {
                 byte[] bytes = _service.ExportInventoryCsv();
                 File.WriteAllBytes(sfd.FileName, bytes);
-                MessageBox.Show($"Inventory report successfully exported to:\n{sfd.FileName}", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ClinicMessage.Show($"Inventory report successfully exported to:\n{sfd.FileName}", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Export error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ClinicMessage.Show($"Export error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

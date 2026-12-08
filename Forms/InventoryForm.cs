@@ -238,7 +238,7 @@ public partial class InventoryForm : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error filtering medicines: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Error filtering medicines: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -294,7 +294,7 @@ public partial class InventoryForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to add medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to add medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -309,14 +309,14 @@ public partial class InventoryForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to edit medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to edit medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         var selected = GetSelectedMedicine();
         if (selected == null)
         {
-            MessageBox.Show("Please select a medicine from the list to edit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a medicine from the list to edit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -332,7 +332,7 @@ public partial class InventoryForm : UserControl
         var selected = GetSelectedMedicine();
         if (selected == null)
         {
-            MessageBox.Show("Please select a medicine from the list to restock.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a medicine from the list to restock.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -347,7 +347,7 @@ public partial class InventoryForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to archive or delete medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to archive or delete medicines.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -358,11 +358,11 @@ public partial class InventoryForm : UserControl
         {
             if (selected == null)
             {
-                MessageBox.Show("Please select an archived medicine to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ClinicMessage.Show("Please select an archived medicine to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            var res = MessageBox.Show(
+            var res = ClinicMessage.Show(
                 $"Restore '{selected.BrandName}' ({selected.GenericName}) back to active inventory?",
                 "Confirm Restore",
                 MessageBoxButtons.YesNo,
@@ -377,7 +377,7 @@ public partial class InventoryForm : UserControl
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Failed to restore medicine: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    ClinicMessage.Show($"Failed to restore medicine: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             return;
@@ -386,11 +386,11 @@ public partial class InventoryForm : UserControl
         // -- ARCHIVE mode --
         if (selected == null)
         {
-            MessageBox.Show("Please select a medicine to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a medicine to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
-        var confirm = MessageBox.Show(
+        var confirm = ClinicMessage.Show(
             $"Archive '{selected.BrandName}' ({selected.GenericName})?\n\nIt will be hidden from the active inventory but can be restored later via the 'Archived' filter.",
             "Confirm Archive",
             MessageBoxButtons.YesNo,
@@ -405,7 +405,7 @@ public partial class InventoryForm : UserControl
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to archive medicine: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ClinicMessage.Show($"Failed to archive medicine: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

@@ -90,7 +90,7 @@ public partial class UpdateDispositionForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to update visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to update visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

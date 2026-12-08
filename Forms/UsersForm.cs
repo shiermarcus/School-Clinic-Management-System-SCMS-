@@ -282,12 +282,12 @@ public partial class UsersForm : UserControl
             var existing = _service.GetUserByUsername(dlg.Account.Username);
             if (existing != null)
             {
-                MessageBox.Show($"The username '{dlg.Account.Username}' is already taken. Please choose another.", "Duplicate Username", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ClinicMessage.Show($"The username '{dlg.Account.Username}' is already taken. Please choose another.", "Duplicate Username", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             _service.CreateUser(dlg.Account);
-            MessageBox.Show($"Account for '{dlg.Account.FullName}' ({dlg.Account.Role}) has been created successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show($"Account for '{dlg.Account.FullName}' ({dlg.Account.Role}) has been created successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             LoadUsers();
         }
     }
@@ -298,7 +298,7 @@ public partial class UsersForm : UserControl
 
         if (gridUsers.CurrentRow == null)
         {
-            MessageBox.Show("Please select an account to edit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select an account to edit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -313,12 +313,12 @@ public partial class UsersForm : UserControl
             var existing = _service.GetUserByUsername(dlg.Account.Username);
             if (existing != null && existing.Id != user.Id)
             {
-                MessageBox.Show($"The username '{dlg.Account.Username}' is already in use by another account.", "Duplicate Username", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ClinicMessage.Show($"The username '{dlg.Account.Username}' is already in use by another account.", "Duplicate Username", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             _service.UpdateUser(dlg.Account);
-            MessageBox.Show("Account details have been updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Account details have been updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             LoadUsers();
         }
     }
@@ -329,7 +329,7 @@ public partial class UsersForm : UserControl
 
         if (gridUsers.CurrentRow == null)
         {
-            MessageBox.Show("Please select an account to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select an account to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -339,15 +339,15 @@ public partial class UsersForm : UserControl
 
         if (username.Equals("admin", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("The primary 'admin' system account cannot be deleted.", "Action Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("The primary 'admin' system account cannot be deleted.", "Action Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        var res = MessageBox.Show($"Are you sure you want to delete the account for '{fullName}' (@{username})?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        var res = ClinicMessage.Show($"Are you sure you want to delete the account for '{fullName}' (@{username})?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (res == DialogResult.Yes)
         {
             _service.DeleteUser(userId);
-            MessageBox.Show("Account removed successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Account removed successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             LoadUsers();
         }
     }

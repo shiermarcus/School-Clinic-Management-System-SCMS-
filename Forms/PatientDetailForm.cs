@@ -267,25 +267,25 @@ public partial class PatientDetailForm : Form
     {
         if (string.IsNullOrWhiteSpace(txtFullName.Text))
         {
-            MessageBox.Show("Please enter the patient's full name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the patient's full name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtFullName.Focus();
             return false;
         }
         if (string.IsNullOrWhiteSpace(txtPatientCode.Text))
         {
-            MessageBox.Show("Please enter the patient code or ID.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the patient code or ID.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtPatientCode.Focus();
             return false;
         }
         if (txtPatientCode.Text.Length > 0 && txtPatientCode.Text.Length != 11)
         {
-            MessageBox.Show("Patient / Student ID must be exactly 11 digits.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Patient / Student ID must be exactly 11 digits.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtPatientCode.Focus();
             return false;
         }
         if (txtContactPhone.Text.Length > 0 && txtContactPhone.Text.Length != 11)
         {
-            MessageBox.Show("Contact Phone Number must be exactly 11 digits.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Contact Phone Number must be exactly 11 digits.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtContactPhone.Focus();
             return false;
         }
@@ -294,7 +294,7 @@ public partial class PatientDetailForm : Form
 
     // --- Confirmation shown only after the save succeeds ---
     private void ShowSavedMessage(string message) =>
-        MessageBox.Show(this, message, "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        ClinicMessage.Show(message, "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
     private void BtnSave_Click(object? sender, EventArgs e)
     {
@@ -319,7 +319,7 @@ public partial class PatientDetailForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to save patient: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to save patient: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -338,7 +338,7 @@ public partial class PatientDetailForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to save patient: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to save patient: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

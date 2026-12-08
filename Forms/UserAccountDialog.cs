@@ -87,21 +87,21 @@ public partial class UserAccountDialog : Form
 
         if (string.IsNullOrWhiteSpace(fn))
         {
-            MessageBox.Show("Please enter the user's Full Name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the user's Full Name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtFullName.Focus();
             return;
         }
 
         if (string.IsNullOrWhiteSpace(u))
         {
-            MessageBox.Show("Please enter a Username.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter a Username.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtUsername.Focus();
             return;
         }
 
         if (!_isEdit && string.IsNullOrWhiteSpace(p))
         {
-            MessageBox.Show("Please enter a Password for the new account.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter a Password for the new account.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtPassword.Focus();
             return;
         }

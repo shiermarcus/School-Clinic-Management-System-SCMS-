@@ -66,7 +66,7 @@ public partial class RestockForm : Form
         int qty = (int)numQuantity.Value;
         if (qty <= 0)
         {
-            MessageBox.Show("Please enter a valid restock quantity greater than 0.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter a valid restock quantity greater than 0.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -83,13 +83,13 @@ public partial class RestockForm : Form
         try
         {
             _service.RestockMedicine(dto);
-            MessageBox.Show($"Successfully restocked {qty} {_medicine.Unit} of {_medicine.BrandName}!\n\nNew stock balance: {_medicine.CurrentStock + qty} {_medicine.Unit}", "Restock Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show($"Successfully restocked {qty} {_medicine.Unit} of {_medicine.BrandName}!\n\nNew stock balance: {_medicine.CurrentStock + qty} {_medicine.Unit}", "Restock Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             this.DialogResult = DialogResult.OK;
             this.Close();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to restock: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to restock: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

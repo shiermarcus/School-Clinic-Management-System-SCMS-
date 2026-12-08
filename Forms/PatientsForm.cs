@@ -128,7 +128,7 @@ public partial class PatientsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to add patients.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to add patients.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -237,7 +237,7 @@ public partial class PatientsForm : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error filtering patients: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Error filtering patients: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -272,14 +272,14 @@ public partial class PatientsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to edit patient profiles.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to edit patient profiles.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         var selected = GetSelectedPatient();
         if (selected == null)
         {
-            MessageBox.Show("Please select a patient from the list to edit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a patient from the list to edit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -294,14 +294,14 @@ public partial class PatientsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to diagnose patients or record visits.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to diagnose patients or record visits.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         var selected = GetSelectedPatient();
         if (selected == null)
         {
-            MessageBox.Show("Please select a patient from the list to record a visit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a patient from the list to record a visit.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -313,7 +313,7 @@ public partial class PatientsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to archive or restore patients.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to archive or restore patients.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -324,11 +324,11 @@ public partial class PatientsForm : UserControl
         {
             if (selected == null)
             {
-                MessageBox.Show("Please select an archived patient to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ClinicMessage.Show("Please select an archived patient to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            var res = MessageBox.Show(
+            var res = ClinicMessage.Show(
                 $"Restore patient '{selected.FullName}' ({selected.PatientCode}) back to active records?",
                 "Confirm Restore",
                 MessageBoxButtons.YesNo,
@@ -343,7 +343,7 @@ public partial class PatientsForm : UserControl
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Failed to restore patient: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    ClinicMessage.Show($"Failed to restore patient: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             return;
@@ -352,11 +352,11 @@ public partial class PatientsForm : UserControl
         // -- ARCHIVE mode --
         if (selected == null)
         {
-            MessageBox.Show("Please select a patient to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a patient to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
-        var confirm = MessageBox.Show(
+        var confirm = ClinicMessage.Show(
             $"Archive patient '{selected.FullName}' ({selected.PatientCode})?\n\nThey will be hidden from active lists but can be restored later via the 'Archived' filter.",
             "Confirm Archive",
             MessageBoxButtons.YesNo,
@@ -371,7 +371,7 @@ public partial class PatientsForm : UserControl
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to archive patient: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ClinicMessage.Show($"Failed to archive patient: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

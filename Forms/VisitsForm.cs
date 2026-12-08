@@ -198,7 +198,7 @@ public partial class VisitsForm : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error filtering consultations: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Error filtering consultations: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -238,14 +238,14 @@ public partial class VisitsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to update patient visit status.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to update patient visit status.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         var selected = GetSelectedVisit();
         if (selected == null)
         {
-            MessageBox.Show("Please select a consultation record to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a consultation record to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -261,7 +261,7 @@ public partial class VisitsForm : UserControl
         var selected = GetSelectedVisit();
         if (selected == null)
         {
-            MessageBox.Show("Please select a consultation visit from the table to view or print the official clinic pass.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a consultation visit from the table to view or print the official clinic pass.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -274,7 +274,7 @@ public partial class VisitsForm : UserControl
     {
         if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("Staff accounts do not have permission to archive or restore consultation records.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Staff accounts do not have permission to archive or restore consultation records.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -285,11 +285,11 @@ public partial class VisitsForm : UserControl
         {
             if (selected == null)
             {
-                MessageBox.Show("Please select an archived consultation visit to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ClinicMessage.Show("Please select an archived consultation visit to restore.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            var res = MessageBox.Show(
+            var res = ClinicMessage.Show(
                 $"Restore consultation visit '{selected.VisitCode}' for {selected.PatientName} back to active records?",
                 "Confirm Restore",
                 MessageBoxButtons.YesNo,
@@ -304,7 +304,7 @@ public partial class VisitsForm : UserControl
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Failed to restore consultation visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    ClinicMessage.Show($"Failed to restore consultation visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             return;
@@ -313,11 +313,11 @@ public partial class VisitsForm : UserControl
         // -- ARCHIVE mode --
         if (selected == null)
         {
-            MessageBox.Show("Please select a consultation visit to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClinicMessage.Show("Please select a consultation visit to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
-        var confirm = MessageBox.Show(
+        var confirm = ClinicMessage.Show(
             $"Archive consultation visit '{selected.VisitCode}' ({selected.PatientName})?\n\nIt will be hidden from the active log but can be restored later via the 'Archived' filter.",
             "Confirm Archive",
             MessageBoxButtons.YesNo,
@@ -332,7 +332,7 @@ public partial class VisitsForm : UserControl
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to archive consultation visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ClinicMessage.Show($"Failed to archive consultation visit: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

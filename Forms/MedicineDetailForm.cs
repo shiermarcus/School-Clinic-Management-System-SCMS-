@@ -120,35 +120,35 @@ public partial class MedicineDetailForm : Form
 
         if (string.IsNullOrWhiteSpace(txtItemCode.Text))
         {
-            MessageBox.Show("Please enter the Item Code / SKU.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the Item Code / SKU.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtItemCode.Focus();
             return;
         }
 
         if (string.IsNullOrWhiteSpace(txtBrandName.Text))
         {
-            MessageBox.Show("Please enter the Brand Name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the Brand Name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtBrandName.Focus();
             return;
         }
 
         if (string.IsNullOrWhiteSpace(txtGenericName.Text))
         {
-            MessageBox.Show("Please enter the Generic Name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the Generic Name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtGenericName.Focus();
             return;
         }
 
         if (string.IsNullOrWhiteSpace(cmbCategory.Text))
         {
-            MessageBox.Show("Please select a Therapeutic Class.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please select a Therapeutic Class.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             cmbCategory.Focus();
             return;
         }
 
         if (string.IsNullOrWhiteSpace(numStock.Text))
         {
-            MessageBox.Show("Please enter the Current Stock Quantity.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ClinicMessage.Show("Please enter the Current Stock Quantity.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             numStock.Focus();
             return;
         }
@@ -184,7 +184,7 @@ public partial class MedicineDetailForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to save medicine: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            ClinicMessage.Show($"Failed to save medicine: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

@@ -34,6 +34,13 @@ public partial class LoginForm : Form
     {
         AppColors.ApplyAppIcon(this);
 
+        // In the designer the error label sits exactly behind the Login button,
+        // so the warnings would never be seen. Put it under the password box instead.
+        lblError.Location = new Point(txtPassword.Left, txtPassword.Bottom + 6);
+        lblError.Width = txtPassword.Width;
+        lblError.BringToFront();
+        btnLogin.Top = lblError.Bottom + 8;
+
         // Load logo dynamically if present
         var logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "logo-web.png");
         if (File.Exists(logoPath))
@@ -122,10 +129,30 @@ public partial class LoginForm : Form
         string u = txtUsername.Text.Trim();
         string p = txtPassword.Text;
 
-        if (string.IsNullOrWhiteSpace(u) || string.IsNullOrWhiteSpace(p))
+        bool noUser = string.IsNullOrWhiteSpace(u);
+        bool noPass = string.IsNullOrWhiteSpace(p);
+
+        if (noUser && noPass)
         {
-            lblError.Text = "Please enter username and password.";
-            lblError.Visible = true;
+            ShowError("Please enter your username and password.", txtUsername);
+            return;
+        }
+        if (noUser)
+        {
+            ShowError("Please enter your username.", txtUsername);
+            return;
+        }
+        if (noPass)
+        {
+            ShowError("Please enter your password.", txtPassword);
+            return;
+        }
+
+        // Username that does not exist
+        if (_service.GetUserByUsername(u) == null)
+        {
+            ShowError("Username not found. Please check your username.", txtUsername);
+            txtUsername.SelectAll();
             return;
         }
 
@@ -145,11 +172,34 @@ public partial class LoginForm : Form
         }
         else
         {
-            lblError.Text = "Invalid username or password.";
-            lblError.Visible = true;
+            // Username exists, so the password must be wrong
+            ShowError("Incorrect password. Please try again.", txtPassword);
             txtPassword.SelectAll();
-            txtPassword.Focus();
         }
+    }
+
+    // Shows the warning text and puts the cursor in the field that needs fixing
+    private void ShowError(string message, Control focusTarget)
+    {
+        lblError.Text = message;
+        lblError.Visible = true;
+        focusTarget.Focus();
+    }
+
+    // Clear the warning as soon as the user starts typing again
+    private void txtPassword_TextChanged(object? sender, EventArgs e)
+    {
+        if (lblError.Visible) lblError.Visible = false;
+    }
+
+    private void lblPass_Click(object? sender, EventArgs e)
+    {
+        txtPassword.Focus();
+    }
+
+    private void lblUser_Click(object? sender, EventArgs e)
+    {
+        txtUsername.Focus();
     }
 
     private void label1_Click(object sender, EventArgs e)
@@ -158,21 +208,6 @@ public partial class LoginForm : Form
     }
 
     private void label2_Click(object sender, EventArgs e)
-    {
-
-    }
-
-    private void lblPass_Click(object sender, EventArgs e)
-    {
-
-    }
-
-    private void txtPassword_TextChanged(object sender, EventArgs e)
-    {
-
-    }
-
-    private void lblUser_Click(object sender, EventArgs e)
     {
 
     }
