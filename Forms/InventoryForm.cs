@@ -24,7 +24,9 @@ public partial class InventoryForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        lblCount = RoundedLabel.Upgrade(lblCount);   // rounded "Total: N" badge, slightly larger text
         SetupColumns();
+        StyleSearchBox();
 
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
 
@@ -55,6 +57,10 @@ public partial class InventoryForm : UserControl
 
         ApplyRoleRestrictions();
     }
+
+    // Search bar: same size/row as the dropdown, aligned with the table (see SearchBoxStyler)
+    private void StyleSearchBox() =>
+        SearchBoxStyler.Apply(txtSearch, cmbCategoryFilter, "Search medicine...", pnlGridCard);
 
     private void ApplyRoleRestrictions()
     {
@@ -132,7 +138,7 @@ public partial class InventoryForm : UserControl
     {
         if (e.Graphics != null && e.RowIndex >= 0 && e.ColumnIndex == gridMedicines.Columns["Status"].Index)
         {
-            e.PaintBackground(e.CellBounds, true);
+            AppColors.PaintRowBackground(gridMedicines, e);   // Keeps the row rounded
 
             string? status = e.Value?.ToString();
             if (!string.IsNullOrEmpty(status))
@@ -171,7 +177,12 @@ public partial class InventoryForm : UserControl
                 using var font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
 
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                e.Graphics.FillRectangle(brush, pillX, pillY, pillW, pillH);
+                // Fully rounded ends
+                using var pill = new GraphicsPath();
+                pill.AddArc(pillX, pillY, pillH, pillH, 90, 180);
+                pill.AddArc(pillX + pillW - pillH, pillY, pillH, pillH, 270, 180);
+                pill.CloseFigure();
+                e.Graphics.FillPath(brush, pill);
 
                 var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                 e.Graphics.DrawString(status, font, textBrush, new RectangleF(pillX, pillY, pillW, pillH), sf);
@@ -214,11 +225,11 @@ public partial class InventoryForm : UserControl
                     return stat switch
                     {
                         "Out of Stock" => isOut,
-                        "Low Stock"    => isLow,
-                        "In Stock"     => !isOut && !isLow,
-                        "Expiring"     => isNearExp,
-                        "Expired"      => isExp,
-                        _              => true
+                        "Low Stock" => isLow,
+                        "In Stock" => !isOut && !isLow,
+                        "Expiring" => isNearExp,
+                        "Expired" => isExp,
+                        _ => true
                     };
                 }).ToList();
             }
@@ -245,15 +256,15 @@ public partial class InventoryForm : UserControl
             {
                 statusStr = "In Stock";
                 bool hasExpiry = DateTime.TryParse(m.ExpiryDate, out var exp);
-                bool isExpired  = hasExpiry && exp.Date < DateTime.Today;
+                bool isExpired = hasExpiry && exp.Date < DateTime.Today;
                 bool isExpiring = hasExpiry && !isExpired && (exp.Date - DateTime.Today).TotalDays <= 14;
-                bool isOut  = m.CurrentStock <= 0;
-                bool isLow  = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
+                bool isOut = m.CurrentStock <= 0;
+                bool isLow = m.CurrentStock <= m.ReorderLevel && m.CurrentStock > 0;
 
-                if (isExpired)       statusStr = "Expired";
-                else if (isOut)      statusStr = "Out of Stock";
+                if (isExpired) statusStr = "Expired";
+                else if (isOut) statusStr = "Out of Stock";
                 else if (isExpiring) statusStr = "Expiring";
-                else if (isLow)      statusStr = "Low Stock";
+                else if (isLow) statusStr = "Low Stock";
             }
 
             int idx = gridMedicines.Rows.Add(
@@ -342,7 +353,7 @@ public partial class InventoryForm : UserControl
 
         var selected = GetSelectedMedicine();
 
-        // â”€â”€ RESTORE mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // -- RESTORE mode --
         if (_isArchivedView)
         {
             if (selected == null)
@@ -372,7 +383,7 @@ public partial class InventoryForm : UserControl
             return;
         }
 
-        // â”€â”€ ARCHIVE mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // -- ARCHIVE mode --
         if (selected == null)
         {
             MessageBox.Show("Please select a medicine to archive.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -399,5 +410,3 @@ public partial class InventoryForm : UserControl
         }
     }
 }
-
-

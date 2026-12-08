@@ -31,7 +31,6 @@ partial class LoginForm
         card = new Panel();
         label2 = new Label();
         label1 = new Label();
-        lblDemo = new Label();
         btnLogin = new Button();
         lblError = new Label();
         txtPassword = new TextBox();
@@ -52,7 +51,6 @@ partial class LoginForm
         card.BackColor = Color.White;
         card.Controls.Add(label2);
         card.Controls.Add(label1);
-        card.Controls.Add(lblDemo);
         card.Controls.Add(btnLogin);
         card.Controls.Add(lblError);
         card.Controls.Add(txtPassword);
@@ -69,7 +67,7 @@ partial class LoginForm
         // label2
         // 
         label2.AutoSize = true;
-        label2.Location = new Point(35, 178);
+        label2.Location = new Point(66, 176);
         label2.Name = "label2";
         label2.Size = new Size(272, 17);
         label2.TabIndex = 9;
@@ -79,23 +77,12 @@ partial class LoginForm
         // label1
         // 
         label1.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-        label1.Location = new Point(35, 145);
+        label1.Location = new Point(108, 133);
         label1.Name = "label1";
-        label1.Size = new Size(180, 28);
+        label1.Size = new Size(188, 28);
         label1.TabIndex = 8;
-        label1.Text = "Welcome Back";
+        label1.Text = "Welcome Back!";
         label1.Click += label1_Click;
-        // 
-        // lblDemo
-        // 
-        lblDemo.Font = new Font("Segoe UI", 8.5F);
-        lblDemo.ForeColor = Color.FromArgb(112, 90, 98);
-        lblDemo.Location = new Point(35, 434);
-        lblDemo.Name = "lblDemo";
-        lblDemo.Size = new Size(330, 20);
-        lblDemo.TabIndex = 7;
-        lblDemo.Text = "Default: admin / admin123  •  nurse / nurse123";
-        lblDemo.TextAlign = ContentAlignment.MiddleCenter;
         // 
         // btnLogin
         // 
@@ -105,7 +92,7 @@ partial class LoginForm
         btnLogin.FlatStyle = FlatStyle.Flat;
         btnLogin.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         btnLogin.ForeColor = Color.White;
-        btnLogin.Location = new Point(35, 384);
+        btnLogin.Location = new Point(35, 347);
         btnLogin.Name = "btnLogin";
         btnLogin.Size = new Size(330, 42);
         btnLogin.TabIndex = 6;
@@ -131,19 +118,21 @@ partial class LoginForm
         txtPassword.Name = "txtPassword";
         txtPassword.Size = new Size(330, 27);
         txtPassword.TabIndex = 4;
-        txtPassword.Text = "admin123";
+        txtPassword.TextAlign = HorizontalAlignment.Center;
         txtPassword.UseSystemPasswordChar = true;
+        txtPassword.TextChanged += txtPassword_TextChanged;
         // 
         // lblPass
         // 
         lblPass.AutoSize = true;
         lblPass.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         lblPass.ForeColor = Color.FromArgb(26, 10, 15);
-        lblPass.Location = new Point(35, 279);
+        lblPass.Location = new Point(164, 281);
         lblPass.Name = "lblPass";
         lblPass.Size = new Size(73, 19);
         lblPass.TabIndex = 3;
         lblPass.Text = "Password";
+        lblPass.Click += lblPass_Click;
         // 
         // txtUsername
         // 
@@ -152,18 +141,19 @@ partial class LoginForm
         txtUsername.Name = "txtUsername";
         txtUsername.Size = new Size(330, 27);
         txtUsername.TabIndex = 2;
-        txtUsername.Text = "admin";
+        txtUsername.TextAlign = HorizontalAlignment.Center;
         // 
         // lblUser
         // 
         lblUser.AutoSize = true;
         lblUser.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         lblUser.ForeColor = Color.FromArgb(26, 10, 15);
-        lblUser.Location = new Point(35, 210);
+        lblUser.Location = new Point(161, 212);
         lblUser.Name = "lblUser";
         lblUser.Size = new Size(76, 19);
         lblUser.TabIndex = 1;
         lblUser.Text = "Username";
+        lblUser.Click += lblUser_Click;
         // 
         // pnlHeader
         // 
@@ -246,7 +236,6 @@ partial class LoginForm
     private System.Windows.Forms.TextBox txtPassword;
     private System.Windows.Forms.Label lblError;
     private System.Windows.Forms.Button btnLogin;
-    private System.Windows.Forms.Label lblDemo;
     private Label label1;
     private Label label2;
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows.Forms;
 using SCMS_WinForms.Helpers;
 using SCMS_WinForms.Models;
@@ -35,11 +36,14 @@ public partial class DashboardControl : UserControl
         this.Font = AppColors.BodyFont;
         this.Padding = new Padding(28, 24, 28, 24);
 
+        // Header: one big title, no subtitle
         pnlHeader.BackColor = AppColors.BgMain;
-        lblTitle.Font = AppColors.HeaderFont;
+        pnlHeader.Height = Math.Max(pnlHeader.Height, 72);
+        lblTitle.Text = "Clinic Management System Dashboard";
+        lblTitle.AutoSize = true;
+        lblTitle.Font = new Font("Segoe UI Semibold", 22f, FontStyle.Bold);
         lblTitle.ForeColor = AppColors.TextMain;
-        lblSub.Font = AppColors.SmallFont;
-        lblSub.ForeColor = AppColors.TextMuted;
+        lblSub.Visible = false;
 
         pnlBody.BackColor = AppColors.BgMain;
         pnlCards.BackColor = AppColors.BgMain;
@@ -51,6 +55,13 @@ public partial class DashboardControl : UserControl
         SetupKpiPaint(pnlKpi2, Color.FromArgb(59, 130, 246));
         SetupKpiPaint(pnlKpi3, AppColors.Warning);
         SetupKpiPaint(pnlKpi4, AppColors.Danger);
+
+        // KPI icons (placed before the number).
+        // Change the file names to match the images in your Assets folder.
+        AddKpiIcon(pnlKpi1, lblTotalPatients, "icon_patients.png");
+        AddKpiIcon(pnlKpi2, lblVisitsToday, "icon_consultation.png");
+        AddKpiIcon(pnlKpi3, lblResting, "icon_dispensing.png");
+        AddKpiIcon(pnlKpi4, lblLowStock, "icon_alert.png");
 
         // Resize KPI cards proportionally
         pnlCards.Resize += (s, e) =>
@@ -167,6 +178,50 @@ public partial class DashboardControl : UserControl
             using var brush = new SolidBrush(accent);
             e.Graphics.FillRectangle(brush, 0, 0, 4, pnl.Height);
         };
+    }
+
+    /// <summary>
+    /// Adds a picture inside a KPI card and moves the number to the right of it.
+    /// The image must be in the Assets folder and set to "Copy to Output Directory".
+    /// </summary>
+    private void AddKpiIcon(Panel card, Label numberLabel, string fileName)
+    {
+        const int iconSize = 44;
+
+        var pic = new PictureBox
+        {
+            Size = new Size(iconSize, iconSize),
+            Location = new Point(18, 46),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            BackColor = Color.Transparent
+        };
+
+        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", fileName);
+        if (File.Exists(path))
+        {
+            try
+            {
+                using var fs = new FileStream(path, FileMode.Open, FileAccess.Read);
+                using var img = Image.FromStream(fs);
+                pic.Image = new Bitmap(img);   // copy so the file isn't locked
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Could not load {fileName}: {ex.Message}");
+            }
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine($"Image not found: {path}");
+        }
+
+        card.Controls.Add(pic);
+        pic.BringToFront();
+
+        // Move the number to the right of the picture
+        numberLabel.Dock = DockStyle.None;
+        numberLabel.Location = new Point(pic.Right + 10, numberLabel.Top);
+        numberLabel.BringToFront();
     }
 
     public void LoadDashboard()

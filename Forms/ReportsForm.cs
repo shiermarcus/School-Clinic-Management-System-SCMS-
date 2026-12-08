@@ -26,10 +26,15 @@ public partial class ReportsForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
-        pnlCards.Controls.Add(CreateStatCard("TOTAL PATIENTS", "0", out lblPatientsCount, AppColors.Primary));
-        pnlCards.Controls.Add(CreateStatCard("CONSULTATIONS LOGGED", "0", out lblVisitsCount, Color.FromArgb(59, 130, 246)));
-        pnlCards.Controls.Add(CreateStatCard("PHARMACY ITEMS", "0", out lblMedsCount, AppColors.Success));
-        pnlCards.Controls.Add(CreateStatCard("RESTING CASES TODAY", "0", out lblRestingCount, AppColors.Warning));
+        // Icons come from Properties > Resources (icon_patients, icon_consultation, icon_dispensing)
+        pnlCards.Controls.Add(CreateStatCard("TOTAL PATIENTS", "0", out lblPatientsCount, AppColors.Primary,
+            SCMS_WinForms.Properties.Resources.icon_patients));
+        pnlCards.Controls.Add(CreateStatCard("CONSULTATIONS LOGGED", "0", out lblVisitsCount, Color.FromArgb(59, 130, 246),
+            SCMS_WinForms.Properties.Resources.icon_consultation));
+        pnlCards.Controls.Add(CreateStatCard("PHARMACY ITEMS", "0", out lblMedsCount, AppColors.Success,
+            SCMS_WinForms.Properties.Resources.icon_dispensing));
+        pnlCards.Controls.Add(CreateStatCard("RESTING CASES TODAY", "0", out lblRestingCount, AppColors.Warning,
+            SCMS_WinForms.Properties.Resources.icon_patients));   // change to any icon you prefer
 
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
         if (isStaff)
@@ -46,16 +51,25 @@ public partial class ReportsForm : UserControl
             pnlCards.Width = availWidth;
             pnlExports.Width = availWidth;
 
+            // Each card has a 16px right margin, so reserve a gap for all 4 cards.
+            // (The old "cardGap * 3" made the 4th card wrap to a second row.)
             int cardGap = 16;
-            int statCardWidth = Math.Max((availWidth - (cardGap * 3)) / 4, 230);
+            int statCardWidth = Math.Max((availWidth - (cardGap * 4)) / 4, 190);
             foreach (Control c in pnlCards.Controls)
             {
                 c.Width = statCardWidth;
             }
 
-            int exportCardWidth = availWidth >= 900 ? (availWidth - 24) / 2 : availWidth;
+            // Leave room for the cards' margins, otherwise the 2nd card wraps below the first
+            // and gets cut off by the fixed-height panel (the thin green strip you saw).
+            bool sideBySide = availWidth >= 900;
+            int exportCardWidth = sideBySide ? (availWidth - 60) / 2 : availWidth - 20;
             cardVisits.Width = exportCardWidth;
             cardInv.Width = exportCardWidth;
+
+            // When the window is narrow and the cards stack, make the panel tall enough for both
+            if (!sideBySide)
+                pnlExports.Height = Math.Max(pnlExports.Height, cardVisits.Height + cardInv.Height + 60);
         }
 
         pnlBody.Resize += (s, e) => RelayoutReports();
@@ -65,21 +79,27 @@ public partial class ReportsForm : UserControl
 
     private void CardVisits_Paint(object? sender, PaintEventArgs e)
     {
-        using var pen = new Pen(AppColors.CardBorder, 1);
+        using var pen = new Pen(ThemeManager.IsDark ? ThemeManager.DarkLine : AppColors.CardBorder, 1);
         e.Graphics.DrawRectangle(pen, 0, 0, cardVisits.Width - 1, cardVisits.Height - 1);
+
+        if (ThemeManager.IsDark) return;   // dark mode: no colored top bar, soft border only
+
         using var accentBrush = new SolidBrush(AppColors.Primary);
         e.Graphics.FillRectangle(accentBrush, 0, 0, cardVisits.Width, 4);
     }
 
     private void CardInv_Paint(object? sender, PaintEventArgs e)
     {
-        using var pen = new Pen(AppColors.CardBorder, 1);
+        using var pen = new Pen(ThemeManager.IsDark ? ThemeManager.DarkLine : AppColors.CardBorder, 1);
         e.Graphics.DrawRectangle(pen, 0, 0, cardInv.Width - 1, cardInv.Height - 1);
+
+        if (ThemeManager.IsDark) return;   // dark mode: no colored top bar, soft border only
+
         using var accentBrush = new SolidBrush(AppColors.Success);
         e.Graphics.FillRectangle(accentBrush, 0, 0, cardInv.Width, 4);
     }
 
-    private Panel CreateStatCard(string title, string initialVal, out Label lblVal, Color accent)
+    private Panel CreateStatCard(string title, string initialVal, out Label lblVal, Color accent, Image? icon = null)
     {
         var pnl = new Panel
         {
@@ -104,17 +124,36 @@ public partial class ReportsForm : UserControl
             AutoSize = true
         };
 
+        // Number sits to the right of the icon (or at the old position if there is no icon)
+        const int iconSize = 44;
+        int numberX = icon != null ? 18 + iconSize + 10 : 16;
+
         lblVal = new Label
         {
             Text = initialVal,
             Font = new Font("Segoe UI", 26f, FontStyle.Bold),
             ForeColor = AppColors.TextMain,
-            Location = new Point(16, 38),
+            Location = new Point(numberX, 38),
             AutoSize = true
         };
 
         pnl.Controls.Add(lblT);
         pnl.Controls.Add(lblVal);
+
+        if (icon != null)
+        {
+            var pic = new PictureBox
+            {
+                Size = new Size(iconSize, iconSize),
+                Location = new Point(18, 44),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent,
+                Image = icon
+            };
+            pnl.Controls.Add(pic);
+            pic.BringToFront();
+        }
+
         return pnl;
     }
 

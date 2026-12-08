@@ -15,18 +15,18 @@ partial class MainForm
 
     private void InitializeComponent()
     {
-        pnlSidebar = new System.Windows.Forms.Panel();
-        pnlNav = new System.Windows.Forms.Panel();
-        pnlProfile = new System.Windows.Forms.Panel();
-        lblNurseRole = new System.Windows.Forms.Label();
-        lblNurseName = new System.Windows.Forms.Label();
-        pnlLogout = new System.Windows.Forms.Panel();
-        btnLogout = new System.Windows.Forms.Button();
-        pnlBrand = new System.Windows.Forms.Panel();
-        lblBrandSub = new System.Windows.Forms.Label();
-        lblBrandTitle = new System.Windows.Forms.Label();
-        picLogo = new System.Windows.Forms.PictureBox();
-        pnlContent = new System.Windows.Forms.Panel();
+        pnlSidebar = new Panel();
+        pnlNav = new Panel();
+        pnlProfile = new Panel();
+        lblNurseRole = new Label();
+        lblNurseName = new Label();
+        pnlLogout = new Panel();
+        btnLogout = new Button();
+        pnlBrand = new Panel();
+        lblBrandSub = new Label();
+        lblBrandTitle = new Label();
+        picLogo = new PictureBox();
+        pnlContent = new Panel();
         pnlSidebar.SuspendLayout();
         pnlProfile.SuspendLayout();
         pnlLogout.SuspendLayout();
@@ -36,84 +36,84 @@ partial class MainForm
         // 
         // pnlSidebar
         // 
-        pnlSidebar.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        pnlSidebar.BackColor = Color.FromArgb(15, 23, 42);
         pnlSidebar.Controls.Add(pnlNav);
         pnlSidebar.Controls.Add(pnlProfile);
         pnlSidebar.Controls.Add(pnlLogout);
         pnlSidebar.Controls.Add(pnlBrand);
-        pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
-        pnlSidebar.Location = new System.Drawing.Point(0, 0);
+        pnlSidebar.Dock = DockStyle.Left;
+        pnlSidebar.Location = new Point(0, 0);
         pnlSidebar.Name = "pnlSidebar";
-        pnlSidebar.Size = new System.Drawing.Size(260, 729);
+        pnlSidebar.Size = new Size(260, 729);
         pnlSidebar.TabIndex = 0;
         // 
         // pnlNav
         // 
-        pnlNav.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
-        pnlNav.Dock = System.Windows.Forms.DockStyle.Fill;
-        pnlNav.Location = new System.Drawing.Point(0, 85);
+        pnlNav.BackColor = Color.FromArgb(15, 23, 42);
+        pnlNav.Dock = DockStyle.Fill;
+        pnlNav.Location = new Point(0, 85);
         pnlNav.Name = "pnlNav";
-        pnlNav.Padding = new System.Windows.Forms.Padding(12, 14, 12, 14);
-        pnlNav.Size = new System.Drawing.Size(260, 504);
+        pnlNav.Padding = new Padding(12, 14, 12, 14);
+        pnlNav.Size = new Size(260, 504);
         pnlNav.TabIndex = 3;
         // 
         // pnlProfile
         // 
-        pnlProfile.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+        pnlProfile.BackColor = Color.FromArgb(30, 41, 59);
         pnlProfile.Controls.Add(lblNurseRole);
         pnlProfile.Controls.Add(lblNurseName);
-        pnlProfile.Dock = System.Windows.Forms.DockStyle.Bottom;
-        pnlProfile.Location = new System.Drawing.Point(0, 589);
+        pnlProfile.Dock = DockStyle.Bottom;
+        pnlProfile.Location = new Point(0, 589);
         pnlProfile.Name = "pnlProfile";
-        pnlProfile.Padding = new System.Windows.Forms.Padding(15, 12, 15, 12);
-        pnlProfile.Size = new System.Drawing.Size(260, 75);
+        pnlProfile.Padding = new Padding(15, 12, 15, 12);
+        pnlProfile.Size = new Size(260, 75);
         pnlProfile.TabIndex = 1;
         // 
         // lblNurseRole
         // 
         lblNurseRole.AutoSize = true;
-        lblNurseRole.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-        lblNurseRole.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblNurseRole.Location = new System.Drawing.Point(15, 42);
+        lblNurseRole.Font = new Font("Segoe UI", 8.5F);
+        lblNurseRole.ForeColor = Color.FromArgb(148, 163, 184);
+        lblNurseRole.Location = new Point(15, 42);
         lblNurseRole.Name = "lblNurseRole";
-        lblNurseRole.Size = new System.Drawing.Size(127, 15);
+        lblNurseRole.Size = new Size(125, 15);
         lblNurseRole.TabIndex = 1;
         lblNurseRole.Text = "       On Duty  •  Admin";
         // 
         // lblNurseName
         // 
         lblNurseName.AutoSize = true;
-        lblNurseName.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-        lblNurseName.ForeColor = System.Drawing.Color.White;
-        lblNurseName.Location = new System.Drawing.Point(15, 14);
+        lblNurseName.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblNurseName.ForeColor = Color.White;
+        lblNurseName.Location = new Point(15, 14);
         lblNurseName.Name = "lblNurseName";
-        lblNurseName.Size = new System.Drawing.Size(95, 17);
+        lblNurseName.Size = new Size(94, 17);
         lblNurseName.TabIndex = 0;
         lblNurseName.Text = "Administrator";
         // 
         // pnlLogout
         // 
-        pnlLogout.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        pnlLogout.BackColor = Color.FromArgb(15, 23, 42);
         pnlLogout.Controls.Add(btnLogout);
-        pnlLogout.Dock = System.Windows.Forms.DockStyle.Bottom;
-        pnlLogout.Location = new System.Drawing.Point(0, 664);
+        pnlLogout.Dock = DockStyle.Bottom;
+        pnlLogout.Location = new Point(0, 664);
         pnlLogout.Name = "pnlLogout";
-        pnlLogout.Padding = new System.Windows.Forms.Padding(16, 10, 16, 14);
-        pnlLogout.Size = new System.Drawing.Size(260, 65);
+        pnlLogout.Padding = new Padding(16, 10, 16, 14);
+        pnlLogout.Size = new Size(260, 65);
         pnlLogout.TabIndex = 2;
         // 
         // btnLogout
         // 
-        btnLogout.BackColor = System.Drawing.Color.FromArgb(24, 34, 58);
-        btnLogout.Cursor = System.Windows.Forms.Cursors.Hand;
-        btnLogout.Dock = System.Windows.Forms.DockStyle.Fill;
+        btnLogout.BackColor = Color.FromArgb(24, 34, 58);
+        btnLogout.Cursor = Cursors.Hand;
+        btnLogout.Dock = DockStyle.Fill;
         btnLogout.FlatAppearance.BorderSize = 0;
-        btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-        btnLogout.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-        btnLogout.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        btnLogout.Location = new System.Drawing.Point(16, 10);
+        btnLogout.FlatStyle = FlatStyle.Flat;
+        btnLogout.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        btnLogout.ForeColor = Color.FromArgb(148, 163, 184);
+        btnLogout.Location = new Point(16, 10);
         btnLogout.Name = "btnLogout";
-        btnLogout.Size = new System.Drawing.Size(228, 41);
+        btnLogout.Size = new Size(228, 41);
         btnLogout.TabIndex = 0;
         btnLogout.Text = "🚪   Sign Out";
         btnLogout.UseMnemonic = false;
@@ -121,72 +121,72 @@ partial class MainForm
         // 
         // pnlBrand
         // 
-        pnlBrand.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        pnlBrand.BackColor = Color.FromArgb(15, 23, 42);
         pnlBrand.Controls.Add(lblBrandSub);
         pnlBrand.Controls.Add(lblBrandTitle);
         pnlBrand.Controls.Add(picLogo);
-        pnlBrand.Dock = System.Windows.Forms.DockStyle.Top;
-        pnlBrand.Location = new System.Drawing.Point(0, 0);
+        pnlBrand.Dock = DockStyle.Top;
+        pnlBrand.Location = new Point(0, 0);
         pnlBrand.Name = "pnlBrand";
-        pnlBrand.Padding = new System.Windows.Forms.Padding(20, 16, 20, 10);
-        pnlBrand.Size = new System.Drawing.Size(260, 85);
+        pnlBrand.Padding = new Padding(20, 16, 20, 10);
+        pnlBrand.Size = new Size(260, 85);
         pnlBrand.TabIndex = 0;
         // 
         // lblBrandSub
         // 
         lblBrandSub.AutoSize = true;
-        lblBrandSub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-        lblBrandSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblBrandSub.Location = new System.Drawing.Point(67, 43);
+        lblBrandSub.Font = new Font("Segoe UI", 8.5F);
+        lblBrandSub.ForeColor = Color.FromArgb(148, 163, 184);
+        lblBrandSub.Location = new Point(67, 43);
         lblBrandSub.Name = "lblBrandSub";
-        lblBrandSub.Size = new System.Drawing.Size(155, 15);
+        lblBrandSub.Size = new Size(150, 15);
         lblBrandSub.TabIndex = 2;
         lblBrandSub.Text = "School Clinic Management";
         // 
         // lblBrandTitle
         // 
         lblBrandTitle.AutoSize = true;
-        lblBrandTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-        lblBrandTitle.ForeColor = System.Drawing.Color.White;
-        lblBrandTitle.Location = new System.Drawing.Point(66, 20);
+        lblBrandTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+        lblBrandTitle.ForeColor = Color.White;
+        lblBrandTitle.Location = new Point(66, 20);
         lblBrandTitle.Name = "lblBrandTitle";
-        lblBrandTitle.Size = new System.Drawing.Size(130, 25);
+        lblBrandTitle.Size = new Size(134, 25);
         lblBrandTitle.TabIndex = 1;
         lblBrandTitle.Text = "SCMS PORTAL";
         // 
         // picLogo
         // 
-        picLogo.BackColor = System.Drawing.Color.Transparent;
-        picLogo.Location = new System.Drawing.Point(20, 22);
+        picLogo.BackColor = Color.Transparent;
+        picLogo.Location = new Point(20, 22);
         picLogo.Name = "picLogo";
-        picLogo.Size = new System.Drawing.Size(38, 38);
-        picLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+        picLogo.Size = new Size(38, 38);
+        picLogo.SizeMode = PictureBoxSizeMode.Zoom;
         picLogo.TabIndex = 0;
         picLogo.TabStop = false;
         // 
         // pnlContent
         // 
-        pnlContent.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-        pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
-        pnlContent.Location = new System.Drawing.Point(260, 0);
+        pnlContent.BackColor = Color.FromArgb(248, 250, 252);
+        pnlContent.Dock = DockStyle.Fill;
+        pnlContent.Location = new Point(260, 0);
         pnlContent.Name = "pnlContent";
-        pnlContent.Size = new System.Drawing.Size(1090, 729);
+        pnlContent.Size = new Size(1090, 729);
         pnlContent.TabIndex = 1;
         // 
         // MainForm
         // 
-        AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-        AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-        BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-        ClientSize = new System.Drawing.Size(1350, 729);
+        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleMode = AutoScaleMode.Font;
+        BackColor = Color.FromArgb(248, 250, 252);
+        ClientSize = new Size(1350, 729);
         Controls.Add(pnlContent);
         Controls.Add(pnlSidebar);
-        Font = new System.Drawing.Font("Segoe UI", 9F);
-        MinimumSize = new System.Drawing.Size(1150, 720);
+        Font = new Font("Segoe UI", 9F);
+        MinimumSize = new Size(1150, 720);
         Name = "MainForm";
-        StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+        StartPosition = FormStartPosition.CenterScreen;
         Text = "School Clinic Management System (SCMS)";
-        WindowState = System.Windows.Forms.FormWindowState.Maximized;
+        WindowState = FormWindowState.Maximized;
         pnlSidebar.ResumeLayout(false);
         pnlProfile.ResumeLayout(false);
         pnlProfile.PerformLayout();

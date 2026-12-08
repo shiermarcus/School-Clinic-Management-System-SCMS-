@@ -26,7 +26,9 @@ public partial class VisitsForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        lblCount = RoundedLabel.Upgrade(lblCount);   // rounded "Total: N" badge, slightly larger text
         SetupColumns();
+        StyleSearchBox();
 
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
 
@@ -53,6 +55,10 @@ public partial class VisitsForm : UserControl
 
         ApplyRoleRestrictions();
     }
+
+    // Search bar: same size/row as the dropdown, aligned with the table (see SearchBoxStyler)
+    private void StyleSearchBox() =>
+        SearchBoxStyler.Apply(txtSearch, cmbDispositionFilter, "Search consultation...", pnlGridCard);
 
     private void ApplyRoleRestrictions()
     {
@@ -117,7 +123,7 @@ public partial class VisitsForm : UserControl
     {
         if (e.Graphics != null && e.RowIndex >= 0 && e.ColumnIndex == gridVisits.Columns["Disposition"].Index)
         {
-            e.PaintBackground(e.CellBounds, true);
+            AppColors.PaintRowBackground(gridVisits, e);   // Keeps the row rounded
 
             string? disp = e.Value?.ToString();
             if (!string.IsNullOrEmpty(disp))
@@ -151,7 +157,12 @@ public partial class VisitsForm : UserControl
                 using var font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
 
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                e.Graphics.FillRectangle(brush, pillX, pillY, pillW, pillH);
+                // Fully rounded ends
+                using var pill = new GraphicsPath();
+                pill.AddArc(pillX, pillY, pillH, pillH, 90, 180);
+                pill.AddArc(pillX + pillW - pillH, pillY, pillH, pillH, 270, 180);
+                pill.CloseFigure();
+                e.Graphics.FillPath(brush, pill);
 
                 var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                 e.Graphics.DrawString(disp, font, textBrush, new RectangleF(pillX, pillY, pillW, pillH), sf);

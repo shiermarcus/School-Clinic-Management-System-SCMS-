@@ -27,6 +27,7 @@ public partial class LoginForm : Form
         _service = service ?? new ClinicService(new ClinicDatabase());
         InitializeComponent();
         ConfigureRuntimeElements();
+        AddAboutLink();
     }
 
     private void ConfigureRuntimeElements()
@@ -46,6 +47,67 @@ public partial class LoginForm : Form
                 // Fallback to empty if file lock/issue
             }
         }
+    }
+
+    // Finds a label anywhere on the form whose text contains the given text
+    private static Label? FindLabelContaining(Control root, string text)
+    {
+        foreach (Control c in root.Controls)
+        {
+            if (c is Label l && l.Text.Contains(text, StringComparison.OrdinalIgnoreCase))
+                return l;
+
+            var found = FindLabelContaining(c, text);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    // "About Us" text link, placed where the "Default: admin / ..." line used to be
+    private void AddAboutLink()
+    {
+        var defaults = FindLabelContaining(this, "Default:");
+
+        Control host;
+        int top;
+        if (defaults != null)
+        {
+            host = defaults.Parent ?? this;
+            top = defaults.Top;
+            host.Controls.Remove(defaults);   // remove the default accounts text
+            defaults.Dispose();
+        }
+        else
+        {
+            host = btnLogin.Parent ?? this;
+            top = btnLogin.Bottom + 12;
+        }
+
+        var link = new Label
+        {
+            Text = "About Us",
+            AutoSize = true,
+            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+            ForeColor = AppColors.Primary,
+            BackColor = Color.Transparent,
+            Cursor = Cursors.Hand,
+            Anchor = AnchorStyles.Top
+        };
+
+        link.MouseEnter += (s, e) => link.Font = new Font(link.Font, FontStyle.Bold | FontStyle.Underline);
+        link.MouseLeave += (s, e) => link.Font = new Font(link.Font, FontStyle.Bold);
+        link.Click += (s, e) =>
+        {
+            using var about = new AboutForm();
+            about.ShowDialog(this);
+        };
+
+        host.Controls.Add(link);
+
+        // Center it under the Login button
+        link.Top = top;
+        link.Left = btnLogin.Left + (btnLogin.Width - link.PreferredWidth) / 2;
+        link.BringToFront();
     }
 
     private void Card_Paint(object? sender, PaintEventArgs e)
@@ -96,6 +158,21 @@ public partial class LoginForm : Form
     }
 
     private void label2_Click(object sender, EventArgs e)
+    {
+
+    }
+
+    private void lblPass_Click(object sender, EventArgs e)
+    {
+
+    }
+
+    private void txtPassword_TextChanged(object sender, EventArgs e)
+    {
+
+    }
+
+    private void lblUser_Click(object sender, EventArgs e)
     {
 
     }

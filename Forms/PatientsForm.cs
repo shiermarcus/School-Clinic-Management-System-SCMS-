@@ -13,6 +13,7 @@ public partial class PatientsForm : UserControl
 {
     private readonly ClinicService _service;
     private bool _isArchivedView = false;
+    private readonly Button _btnAddPatient = new();
 
     public PatientsForm(ClinicService service)
     {
@@ -24,7 +25,11 @@ public partial class PatientsForm : UserControl
 
     private void ConfigureRuntimeElements()
     {
+        lblCount = RoundedLabel.Upgrade(lblCount);   // rounded "Total: N" badge, slightly larger text
         SetupColumns();
+        SetupAddPatientButton();
+        StyleHeaderLabels();
+        StyleSearchBox();
 
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
 
@@ -51,6 +56,95 @@ public partial class PatientsForm : UserControl
         ApplyRoleRestrictions();
     }
 
+    // Search bar: same size/row as the dropdown, aligned with the table (see SearchBoxStyler)
+    private void StyleSearchBox() =>
+        SearchBoxStyler.Apply(txtSearch, cmbTypeFilter, "Search patient...", pnlGridCard);
+
+    // Bigger page title, and the small description line under it is hidden
+    private void StyleHeaderLabels() => StyleHeaderLabels(this);
+
+    private static void StyleHeaderLabels(Control root)
+    {
+        foreach (Control child in root.Controls)
+        {
+            if (child is Label lbl)
+            {
+                if (lbl.Text.Contains("Directory", StringComparison.OrdinalIgnoreCase))
+                {
+                    lbl.AutoSize = true;
+                    lbl.Font = new Font("Segoe UI Semibold", 22f, FontStyle.Bold);
+                    lbl.ForeColor = AppColors.TextMain;
+                }
+                else if (lbl.Text.StartsWith("Manage ", StringComparison.OrdinalIgnoreCase))
+                {
+                    lbl.Visible = false;
+                }
+            }
+            StyleHeaderLabels(child);
+        }
+    }
+
+    // Places "Add Patient" to the left of the Archive button
+    private void SetupAddPatientButton()
+    {
+        _btnAddPatient.Text = "+ Add Patient";
+        AppColors.StyleSuccessButton(_btnAddPatient);
+        _btnAddPatient.TextAlign = ContentAlignment.MiddleCenter;
+        _btnAddPatient.UseCompatibleTextRendering = false;
+        _btnAddPatient.Margin = btnDelete.Margin;
+        _btnAddPatient.Size = new Size(140, btnDelete.Height);
+        _btnAddPatient.Anchor = btnDelete.Anchor;
+        _btnAddPatient.Click += BtnAddPatient_Click;
+
+        Control parent = btnDelete.Parent!;
+        parent.Controls.Add(_btnAddPatient);
+
+        if (parent is FlowLayoutPanel flow)
+        {
+            int index = flow.Controls.GetChildIndex(btnDelete);
+            if (flow.FlowDirection == FlowDirection.RightToLeft) index++;
+            flow.Controls.SetChildIndex(_btnAddPatient, index);
+        }
+        else
+        {
+            _btnAddPatient.Location = new Point(btnDelete.Left - _btnAddPatient.Width - 8, btnDelete.Top);
+
+            // The buttons' container is too narrow: widen it to the left
+            int missing = -_btnAddPatient.Left;
+            if (missing > 0 && parent != this)
+            {
+                parent.SetBounds(parent.Left - missing, parent.Top, parent.Width + missing, parent.Height);
+                foreach (Control child in parent.Controls)
+                {
+                    bool anchoredRight = (child.Anchor & AnchorStyles.Right) != 0;
+                    if (!anchoredRight) child.Left += missing;
+                }
+                _btnAddPatient.Left = btnDelete.Left - _btnAddPatient.Width - 8;
+            }
+        }
+    }
+
+    private void BtnAddPatient_Click(object? sender, EventArgs e)
+    {
+        if (string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Staff accounts do not have permission to add patients.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        using var dlg = new PatientDetailForm(_service);
+        if (dlg.ShowDialog() != DialogResult.OK) return;
+
+        LoadPatients();
+
+        // "Register & Record Visit" was clicked in the form
+        if (dlg.RecordVisitRequested && dlg.SavedPatient != null)
+        {
+            using var visit = new NewVisitForm(_service, ClinicSession.CurrentUser, dlg.SavedPatient.Id);
+            visit.ShowDialog();
+        }
+    }
+
     private void ApplyRoleRestrictions()
     {
         bool isStaff = string.Equals(ClinicSession.CurrentUser?.Role, "Staff", StringComparison.OrdinalIgnoreCase);
@@ -59,6 +153,7 @@ public partial class PatientsForm : UserControl
             btnRecordVisit.Visible = false;
             btnEdit.Visible = false;
             btnDelete.Visible = false;
+            _btnAddPatient.Visible = false;
         }
     }
 
@@ -70,6 +165,7 @@ public partial class PatientsForm : UserControl
             btnRecordVisit.Visible = false;
             btnEdit.Visible = false;
             btnDelete.Visible = false;
+            _btnAddPatient.Visible = false;
             return;
         }
 
@@ -79,6 +175,7 @@ public partial class PatientsForm : UserControl
             btnDelete.BackColor = Color.FromArgb(37, 99, 235); // blue
             btnEdit.Enabled = false;
             btnRecordVisit.Enabled = false;
+            _btnAddPatient.Enabled = false;
         }
         else
         {
@@ -86,6 +183,7 @@ public partial class PatientsForm : UserControl
             btnDelete.BackColor = Color.FromArgb(220, 38, 38); // red
             btnEdit.Enabled = true;
             btnRecordVisit.Enabled = true;
+            _btnAddPatient.Enabled = true;
         }
     }
 
